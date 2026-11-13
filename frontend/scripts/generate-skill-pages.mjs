@@ -16,7 +16,7 @@ import { readFileSync, mkdirSync, writeFileSync } from "fs";
 import { join } from "path";
 
 import { readSnapshot, buildLanding, enrichMasters, SKILL_FIELDS } from './lib/catalog.mjs';
-const SITE = "https://www.205055.xyz";
+const SITE = "https://205055.xyz";
 
 const CATEGORY_LABELS = {
   "mcp-server": "MCP Server",

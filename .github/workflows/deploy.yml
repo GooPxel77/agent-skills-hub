@@ -78,6 +78,14 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_API_BASE_URL: ${{ vars.CATALOG_API_BASE_URL }}
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL || 'https://205055.xyz' }}
+          VITE_GA_ROLLUP_ID: ${{ vars.VITE_GA_ROLLUP_ID || 'G-NZ2V582QTN' }}
+          VITE_GA_PROJECT_ID: ${{ vars.VITE_GA_PROJECT_ID || 'G-355NEKFHVT' }}
+          VITE_GA_ID: ${{ vars.VITE_GA_ID || 'G-355NEKFHVT' }}
+          VITE_GA_PROJECT_NAME: ${{ vars.VITE_GA_PROJECT_NAME || 'skill_lab' }}
+          VITE_GA_COGNITIVE_LAYER: ${{ vars.VITE_GA_COGNITIVE_LAYER || 'Craft' }}
+          VITE_UMAMI_WEBSITE_ID: ${{ vars.VITE_UMAMI_WEBSITE_ID || '6035000b-6ee7-4dcb-b61b-c7c421ef400b' }}
+          VITE_UMAMI_SCRIPT_URL: ${{ vars.VITE_UMAMI_SCRIPT_URL || 'https://pulse.postsoma-2050.website/pulse.js' }}
           CATALOG_REUSE_SNAPSHOT: '1'
         run: npm run build
 

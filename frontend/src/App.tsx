@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { I18nProvider } from "./i18n/I18nContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Home } from "./pages/Home";
+import PostSomaAnalytics from "./components/PostSomaAnalytics";
 const SkillDetailPage = lazy(() => import("./pages/SkillDetailPage").then(module => ({ default: module.SkillDetailPage })));
 const ComparePage = lazy(() => import("./pages/ComparePage").then(module => ({ default: module.ComparePage })));
 import { CompareBar } from "./components/CompareBar";
@@ -27,6 +28,7 @@ function App() {
         <ThemeProvider>
           <I18nProvider>
             <BrowserRouter>
+              <PostSomaAnalytics />
               <Suspense fallback={<div role="status" aria-label="Loading" className="min-h-screen" />} >
               <Routes>
                 <Route path="/" element={<Home />} />

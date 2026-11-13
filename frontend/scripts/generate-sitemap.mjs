@@ -20,7 +20,7 @@
 import { writeFileSync } from "fs";
 
 import { readSnapshot } from './lib/catalog.mjs';
-const SITE = "https://www.205055.xyz";
+const SITE = "https://205055.xyz";
 
 const CATEGORIES = [
   "mcp-server", "claude-skill", "codex-skill", "agent-tool",

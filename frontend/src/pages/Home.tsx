@@ -137,9 +137,9 @@ export function Home() {
         <meta property="og:site_name" content="Agent Skills Hub" />
         <meta property="og:title" content="Agent Skills Hub - The AI Agent Skills Index" />
         <meta property="og:description" content="Automated discovery, scoring, and compatibility for MCP servers, Claude skills &amp; agent tools." />
-        <meta property="og:url" content="https://www.205055.xyz/" />
-        <meta property="og:image" content="https://www.205055.xyz/og-image.png" />
-        <meta property="og:image:secure_url" content="https://www.205055.xyz/og-image.png" />
+        <meta property="og:url" content="https://205055.xyz/" />
+        <meta property="og:image" content="https://205055.xyz/og-image.png" />
+        <meta property="og:image:secure_url" content="https://205055.xyz/og-image.png" />
         <meta property="og:image:type" content="image/png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -149,10 +149,10 @@ export function Home() {
         <meta name="twitter:site" content="@postsoma-2050" />
         <meta name="twitter:title" content="Agent Skills Hub - The AI Agent Skills Index" />
         <meta name="twitter:description" content="Automated discovery, scoring, and compatibility for MCP servers, Claude skills &amp; agent tools." />
-        <meta name="twitter:image" content="https://www.205055.xyz/og-image.png" />
+        <meta name="twitter:image" content="https://205055.xyz/og-image.png" />
         <meta name="twitter:image:alt" content="Agent Skills Hub - The AI Agent Skills Index" />
         {/* Canonical */}
-        <link rel="canonical" href="https://www.205055.xyz/" />
+        <link rel="canonical" href="https://205055.xyz/" />
       </Helmet>
 
       <SiteHeader showTabs tab={tab} onTabChange={setTab} />

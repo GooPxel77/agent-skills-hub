@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const distDir = join(__dirname, '../dist');
 const indexPath = join(distDir, 'index.html');
-const SITE = 'https://www.205055.xyz';
+const SITE = 'https://205055.xyz';
 
 function esc(s) {
   if (!s) return '';

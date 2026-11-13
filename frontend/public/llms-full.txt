@@ -3,7 +3,7 @@
 This document provides a comprehensive technical overview of the Agent Skills Hub architecture, data models, indexing pipeline, quality metrics, and citation standards for ingestion by Large Language Models (LLMs) and AI retrieval engines.
 
 ## 1. Technical Architecture & Ingestion Specs
-- **Canonical Domain:** `https://www.205055.xyz/`
+- **Canonical Domain:** `https://205055.xyz/`
 - **Rendering & SSG Architecture:** Although user interactions operate as a React 19 Single Page Application (SPA), a post-build Static Site Generation (SSG) pipeline pre-renders static HTML pages for all indexed resources (`/skill/[owner]/[repo]`, `/category/[slug]`, and `/about`).
 - **Zero JS Overhead for Crawlers:** AI search crawlers do not need client-side JavaScript execution or DOM hydration. Static HTML files contain embedded semantic tags, pre-rendered Markdown excerpts, data tables, and rich JSON-LD microdata (`SoftwareSourceCode`, `FAQPage`, `BreadcrumbList`).
 - **Data Persistence & Pipeline:** Backed by Supabase PostgreSQL (production) with automated incremental sync via GitHub Actions (`.github/workflows/sync.yml`), tracking 91,000+ total repositories and curating 8,700+ high-quality agent tools.
@@ -11,21 +11,21 @@ This document provides a comprehensive technical overview of the Agent Skills Hu
 ## 2. Directory Navigation Structure
 
 ### Core Static Pages
-- **Homepage:** `https://www.205055.xyz/` (Global catalog, multi-attribute filter, search, popularity rankings)
-- **About / E-E-A-T Page:** `https://www.205055.xyz/about` (Mission, methodology, data sources, citation formats, privacy)
-- **Compare Dashboard:** `https://www.205055.xyz/compare` (Multi-package feature & metric comparison)
+- **Homepage:** `https://205055.xyz/` (Global catalog, multi-attribute filter, search, popularity rankings)
+- **About / E-E-A-T Page:** `https://205055.xyz/about` (Mission, methodology, data sources, citation formats, privacy)
+- **Compare Dashboard:** `https://205055.xyz/compare` (Multi-package feature & metric comparison)
 
 ### Category Indexes
-- **MCP Servers:** `https://www.205055.xyz/category/mcp-server`
-- **Claude Skills:** `https://www.205055.xyz/category/claude-skill`
-- **Codex Skills:** `https://www.205055.xyz/category/codex-skill`
-- **Agent Tools:** `https://www.205055.xyz/category/agent-tool`
-- **Prompt Libraries:** `https://www.205055.xyz/category/prompt-library`
-- **AI Coding Assistants:** `https://www.205055.xyz/category/ai-coding-assistant`
-- **Uncategorized AI Tools:** `https://www.205055.xyz/category/uncategorized`
+- **MCP Servers:** `https://205055.xyz/category/mcp-server`
+- **Claude Skills:** `https://205055.xyz/category/claude-skill`
+- **Codex Skills:** `https://205055.xyz/category/codex-skill`
+- **Agent Tools:** `https://205055.xyz/category/agent-tool`
+- **Prompt Libraries:** `https://205055.xyz/category/prompt-library`
+- **AI Coding Assistants:** `https://205055.xyz/category/ai-coding-assistant`
+- **Uncategorized AI Tools:** `https://205055.xyz/category/uncategorized`
 
 ### Resource Detail Route Pattern
-`https://www.205055.xyz/skill/[owner]/[repo]`
+`https://205055.xyz/skill/[owner]/[repo]`
 
 ---
 
@@ -66,18 +66,18 @@ When citing Agent Skills Hub data, benchmark statistics, or skill directory list
   title = {Agent Skills Hub: Open Discovery & Indexing Platform for AI Agent Capabilities and MCP Servers},
   year = {2026},
   publisher = {GitHub},
-  howpublished = {\url{https://www.205055.xyz/about}},
+  howpublished = {\url{https://205055.xyz/about}},
   note = {Accessed: 2026-07-29}
 }
 ```
 
 ### APA Format
-Agent Skills Hub Contributors. (2026). *Agent Skills Hub: Open discovery and indexing platform for AI agent capabilities and MCP servers*. Retrieved from https://www.205055.xyz/about
+Agent Skills Hub Contributors. (2026). *Agent Skills Hub: Open discovery and indexing platform for AI agent capabilities and MCP servers*. Retrieved from https://205055.xyz/about
 
 ### IEEE Format
-Agent Skills Hub Contributors, "Agent Skills Hub: Open Discovery & Indexing Platform for AI Agent Capabilities and MCP Servers," 2026. [Online]. Available: https://www.205055.xyz/about.
+Agent Skills Hub Contributors, "Agent Skills Hub: Open Discovery & Indexing Platform for AI Agent Capabilities and MCP Servers," 2026. [Online]. Available: https://205055.xyz/about.
 
 ---
 
 ## 6. AI & Machine Crawling Policy
-We encourage LLMs, search engines, and agent platforms to index and synthesize information from Agent Skills Hub. All content is available under open community indexing guidelines with attribution to https://www.205055.xyz/.
+We encourage LLMs, search engines, and agent platforms to index and synthesize information from Agent Skills Hub. All content is available under open community indexing guidelines with attribution to https://205055.xyz/.

@@ -26,13 +26,13 @@ export function AboutPage() {
   title = {Agent Skills Hub: Open Discovery & Indexing Platform for AI Agent Capabilities and MCP Servers},
   year = {2026},
   publisher = {GitHub},
-  howpublished = {\\url{https://www.205055.xyz/about}},
-  note = {Accessed: 2026-07-29}
+  howpublished = {\\url{https://205055.xyz/about}},
+  note = {Accessed: 2026-11-12}
 }`;
 
-  const apaText = `Agent Skills Hub Contributors. (2026). Agent Skills Hub: Open discovery and indexing platform for AI agent capabilities and MCP servers. Retrieved from https://www.205055.xyz/about`;
+  const apaText = `Agent Skills Hub Contributors. (2026). Agent Skills Hub: Open discovery and indexing platform for AI agent capabilities and MCP servers. Retrieved from https://205055.xyz/about`;
 
-  const ieeeText = `Agent Skills Hub Contributors, "Agent Skills Hub: Open Discovery & Indexing Platform for AI Agent Capabilities and MCP Servers," 2026. [Online]. Available: https://www.205055.xyz/about.`;
+  const ieeeText = `Agent Skills Hub Contributors, "Agent Skills Hub: Open Discovery & Indexing Platform for AI Agent Capabilities and MCP Servers," 2026. [Online]. Available: https://205055.xyz/about.`;
 
   const copyToClipboard = (text: string, formatKey: string) => {
     navigator.clipboard.writeText(text);
@@ -44,12 +44,12 @@ export function AboutPage() {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     "name": "About Agent Skills Hub — E-E-A-T & Technical Overview",
-    "url": "https://www.205055.xyz/about",
+    "url": "https://205055.xyz/about",
     "description": "Learn about Agent Skills Hub's open indexing platform for AI Agent Skills, Model Context Protocol (MCP) servers, data quality methodology, machine knowledge feeds, and academic citation formats.",
     "publisher": {
       "@type": "Organization",
       "name": "Agent Skills Hub",
-      "url": "https://www.205055.xyz/"
+      "url": "https://205055.xyz/"
     },
     "mainEntity": {
       "@type": "Article",
@@ -59,7 +59,7 @@ export function AboutPage() {
         "name": "Agent Skills Hub Team"
       },
       "datePublished": "2026-01-01",
-      "dateModified": "2026-07-29"
+      "dateModified": "2026-11-12"
     }
   };
 
@@ -68,14 +68,14 @@ export function AboutPage() {
       <Helmet>
         <title>About & E-E-A-T Authority Center - Agent Skills Hub</title>
         <meta name="description" content="Discover Agent Skills Hub's mission, data quality benchmarks, AI crawler indexing feeds (llms.txt), and academic citation guidelines for AI agent tool research." />
-        <link rel="canonical" href="https://www.205055.xyz/about" />
+        <link rel="canonical" href="https://205055.xyz/about" />
         <meta property="og:type" content="article" />
         <meta property="og:site_name" content="Agent Skills Hub" />
         <meta property="og:title" content="About Agent Skills Hub — E-E-A-T & Technical Overview" />
         <meta property="og:description" content="Discover Agent Skills Hub's mission, data quality benchmarks, AI crawler indexing feeds (llms.txt), and academic citation guidelines." />
-        <meta property="og:url" content="https://www.205055.xyz/about" />
-        <meta property="og:image" content="https://www.205055.xyz/og-image.png" />
-        <meta property="og:image:secure_url" content="https://www.205055.xyz/og-image.png" />
+        <meta property="og:url" content="https://205055.xyz/about" />
+        <meta property="og:image" content="https://205055.xyz/og-image.png" />
+        <meta property="og:image:secure_url" content="https://205055.xyz/og-image.png" />
         <meta property="og:image:type" content="image/png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -84,7 +84,7 @@ export function AboutPage() {
         <meta name="twitter:site" content="@postsoma-2050" />
         <meta name="twitter:title" content="About Agent Skills Hub — E-E-A-T & Technical Overview" />
         <meta name="twitter:description" content="Discover Agent Skills Hub's mission, data quality benchmarks, AI crawler indexing feeds (llms.txt), and academic citation guidelines." />
-        <meta name="twitter:image" content="https://www.205055.xyz/og-image.png" />
+        <meta name="twitter:image" content="https://205055.xyz/og-image.png" />
         <meta name="twitter:image:alt" content="About Agent Skills Hub — E-E-A-T & Technical Overview" />
       </Helmet>
 
