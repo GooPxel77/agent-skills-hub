@@ -28,16 +28,17 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       if (this.props.fallback) return this.props.fallback;
       return (
-        <div className="min-h-[200px] flex items-center justify-center">
-          <div className="text-center p-8 bg-white rounded-xl border border-red-200 max-w-md">
-            <div className="text-red-500 text-3xl mb-3">!</div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Something went wrong</h3>
-            <p className="text-sm text-gray-500 mb-4">
+        <div className="min-h-[200px] flex items-center justify-center p-4">
+          <div className="text-center p-8 bg-[var(--ps-bg-card)] rounded-[var(--ps-radius-card)] border border-[var(--ps-border)] max-w-md">
+            <div className="text-[var(--ps-neon-pink)] text-3xl font-bold mb-3" aria-hidden="true">!</div>
+            <h3 className="text-lg font-semibold text-[var(--ps-text-primary)] mb-2">Something went wrong</h3>
+            <p className="text-sm text-[var(--ps-text-secondary)] mb-4">
               {this.state.error?.message || "An unexpected error occurred."}
             </p>
             <button
+              type="button"
               onClick={() => this.setState({ hasError: false, error: null })}
-              className="px-4 py-2 bg-blue-500 text-white text-sm rounded-lg hover:bg-blue-600 transition-colors cursor-pointer"
+              className="ps-btn ps-btn-primary text-sm"
             >
               Try Again
             </button>
@@ -52,8 +53,8 @@ export class ErrorBoundary extends Component<Props, State> {
 /** Lightweight fallback for section-level errors (e.g., Trending, TopRated) */
 export function SectionErrorFallback({ name }: { name: string }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-6 text-center">
-      <p className="text-sm text-gray-400">Failed to load {name}. Please refresh the page.</p>
+    <div className="bg-[var(--ps-bg-card)] rounded-[var(--ps-radius-card)] border border-[var(--ps-border)] p-6 text-center">
+      <p className="text-sm text-[var(--ps-text-muted)]">Failed to load {name}. Please refresh the page.</p>
     </div>
   );
 }

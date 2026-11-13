@@ -1,9 +1,7 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   RiStarFill,
   RiExternalLinkLine,
-  RiBookmarkLine,
-  RiBookmarkFill,
   RiRobot2Line,
   RiFlashlightLine,
   RiCpuLine,
@@ -12,7 +10,6 @@ import {
   RiGitRepositoryLine,
   RiLightbulbLine,
 } from "@remixicon/react";
-import { useFavorites } from "../hooks/useFavorites";
 import { useI18n } from "../i18n/I18nContext";
 
 export type PickStatus =
@@ -75,7 +72,6 @@ interface AgentPick {
   sourceUrl: string;
   detailSlug: string;
   envBadge: string;
-  skillId?: number;
 }
 
 const AGENT_PICKS: AgentPick[] = [
@@ -102,7 +98,6 @@ const AGENT_PICKS: AgentPick[] = [
     sourceUrl: "https://github.com/openclaw/openclaw",
     detailSlug: "openclaw/openclaw",
     envBadge: "CLI · Desktop · Cloud",
-    skillId: 101,
   },
   {
     id: "pick-hermes-agent",
@@ -127,7 +122,6 @@ const AGENT_PICKS: AgentPick[] = [
     sourceUrl: "https://github.com/NousResearch/Hermes-Agent",
     detailSlug: "NousResearch/Hermes-Agent",
     envBadge: "Research · Python · LLM",
-    skillId: 102,
   },
   {
     id: "pick-pi",
@@ -152,7 +146,6 @@ const AGENT_PICKS: AgentPick[] = [
     sourceUrl: "https://github.com/earendil-works/pi",
     detailSlug: "earendil-works/pi",
     envBadge: "Edge · Native · Stream",
-    skillId: 103,
   },
 ];
 
@@ -171,12 +164,6 @@ function getAgentIcon(id: string) {
 
 export function PicksSection() {
   const { t, lang } = useI18n();
-  const navigate = useNavigate();
-  const { isFavorite, toggleFavorite } = useFavorites();
-
-  const handleOpenSource = (url: string) => {
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
 
   return (
     <section id="picks" className="mb-10">
@@ -207,7 +194,6 @@ export function PicksSection() {
         {AGENT_PICKS.map((pick) => {
           const Icon = getAgentIcon(pick.id);
           const meta = STATUS_META[pick.pickStatus];
-          const saved = pick.skillId != null && isFavorite(pick.skillId);
 
           return (
             <article
@@ -293,40 +279,23 @@ export function PicksSection() {
 
               {/* Action Buttons Bar */}
               <div className="flex items-center gap-2 pt-3 border-t border-[var(--ps-border)]/50">
-                <button
-                  onClick={() => handleOpenSource(pick.sourceUrl)}
-                  className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--ps-bg-elevated)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] hover:text-[var(--ps-neon-cyan)] text-[var(--ps-text-primary)] transition-all cursor-pointer flex-1"
+                <a
+                  href={pick.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-10 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--ps-bg-elevated)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] hover:text-[var(--ps-neon-cyan)] text-[var(--ps-text-primary)] transition-all flex-1"
                 >
                   <RiGitRepositoryLine className="w-3.5 h-3.5" />
                   <span>{lang === "zh" ? "源码仓库" : "GitHub Repo"}</span>
-                </button>
+                </a>
 
-                <button
-                  onClick={() => navigate(`/skill/${pick.detailSlug}`)}
-                  className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--ps-neon-cyan)]/10 text-[var(--ps-neon-cyan)] border border-[var(--ps-neon-cyan)]/25 hover:bg-[var(--ps-neon-cyan)] hover:text-black transition-all cursor-pointer flex-1"
+                <Link
+                  to={`/skill/${pick.detailSlug}`}
+                  className="min-h-10 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)] border border-[var(--ps-border-glow)] hover:bg-[var(--ps-neon-cyan)] hover:text-[var(--ps-on-selected)] transition-all flex-1"
                 >
                   <span>{lang === "zh" ? "技能详情" : "Skill Detail"}</span>
-                  <RiExternalLinkLine className="w-3 h-3 opacity-60" />
-                </button>
-
-                {pick.skillId != null && (
-                  <button
-                    onClick={() => pick.skillId != null && toggleFavorite(pick.skillId)}
-                    className="flex items-center justify-center p-2 rounded-xl text-xs font-medium transition-all cursor-pointer shrink-0 border"
-                    style={{
-                      background: saved ? "rgba(56,189,248,0.12)" : "var(--ps-bg-elevated)",
-                      color: saved ? "var(--ps-neon-cyan)" : "var(--ps-text-muted)",
-                      borderColor: saved ? "rgba(56,189,248,0.3)" : "var(--ps-border)",
-                    }}
-                    title={saved ? "Remove from saved" : "Save to favorites"}
-                  >
-                    {saved ? (
-                      <RiBookmarkFill className="w-3.5 h-3.5" />
-                    ) : (
-                      <RiBookmarkLine className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-                )}
+                  <RiExternalLinkLine className="w-3 h-3 opacity-70" />
+                </Link>
               </div>
             </article>
           );

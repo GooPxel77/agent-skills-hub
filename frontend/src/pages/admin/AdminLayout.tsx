@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { MastersPage } from "./MastersPage";
 import { MasterApplicationsPage } from "./MasterApplicationsPage";
 import { ExtraReposPage } from "./ExtraReposPage";
@@ -40,62 +41,69 @@ export function AdminLayout() {
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="bg-white p-8 rounded-xl shadow-lg border border-gray-200 w-full max-w-md">
-          <h1 className="text-xl font-bold text-gray-900 mb-1">Admin Login</h1>
-          <p className="text-sm text-gray-500 mb-6">Enter your admin token to continue</p>
+      <div className="min-h-screen flex items-center justify-center px-4" style={{ background: "var(--ps-bg-base)" }}>
+        <div className="p-8 rounded-2xl shadow-lg border w-full max-w-md" style={{ background: "var(--ps-bg-surface)", borderColor: "var(--ps-border)" }}>
+          <h1 className="text-xl font-bold mb-1" style={{ color: "var(--ps-text-primary)" }}>Admin Login</h1>
+          <p className="text-sm mb-6" style={{ color: "var(--ps-text-secondary)" }}>Enter your admin token to continue</p>
           <input
             type="password"
             value={tokenInput}
             onChange={(e) => setTokenInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleLogin()}
+            aria-label="Admin token"
             placeholder="Admin token..."
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="ps-input"
           />
           <button
+            type="button"
             onClick={handleLogin}
-            className="w-full mt-4 px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+            className="ps-btn ps-btn-primary w-full mt-4 text-sm"
           >
             Login
           </button>
-          <a
-            href="/"
-            className="block mt-4 text-center text-sm text-gray-400 hover:text-gray-600"
+          <Link
+            to="/"
+            className="block mt-4 text-center text-sm hover:underline"
+            style={{ color: "var(--ps-text-secondary)" }}
           >
             Back to Home
-          </a>
+          </Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ background: "var(--ps-bg-base)" }}>
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
+      <header className="border-b sticky top-0 z-10 backdrop-blur-xl" style={{ background: "var(--surface-overlay)", borderColor: "var(--ps-border)" }}>
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <a href="/" className="text-gray-400 hover:text-gray-600 text-sm">Home</a>
-            <span className="text-gray-300">/</span>
-            <h1 className="text-lg font-bold text-gray-900">Admin</h1>
+            <Link to="/" className="text-sm hover:underline" style={{ color: "var(--ps-text-secondary)" }}>Home</Link>
+            <span style={{ color: "var(--ps-text-muted)" }}>/</span>
+            <h1 className="text-lg font-bold" style={{ color: "var(--ps-text-primary)" }}>Admin</h1>
           </div>
           <button
+            type="button"
             onClick={handleLogout}
-            className="px-3 py-1.5 text-xs text-red-600 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+            className="min-h-11 px-3.5 py-1.5 text-xs rounded-lg border transition-colors cursor-pointer"
+            style={{ color: "var(--ps-neon-pink)", borderColor: "rgba(244, 63, 94, 0.35)" }}
           >
             Logout
           </button>
         </div>
         {/* Tab nav */}
-        <div className="max-w-7xl mx-auto px-4 flex gap-1 border-t border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 flex gap-1 border-t overflow-x-auto scrollbar-hide" style={{ borderColor: "var(--ps-border)" }}>
           {TABS.map((t) => (
             <button
+              type="button"
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${tab === t.key
-                  ? "border-blue-600 text-blue-600"
-                  : "border-transparent text-gray-500 hover:text-gray-700"
-                }`}
+              className="min-h-11 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              style={{
+                borderBottomColor: tab === t.key ? "var(--ps-neon-cyan)" : "transparent",
+                color: tab === t.key ? "var(--ps-neon-cyan)" : "var(--ps-text-secondary)",
+              }}
             >
               {t.label}
             </button>

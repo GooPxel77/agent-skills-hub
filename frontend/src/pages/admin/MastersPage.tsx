@@ -22,6 +22,10 @@ interface EditFormState {
   x_notes: string;
 }
 
+function errMsg(err: unknown): string {
+  return err instanceof Error ? err.message : "Operation failed";
+}
+
 export function MastersPage({ token }: Props) {
   const [masters, setMasters] = useState<MasterData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -29,20 +33,26 @@ export function MastersPage({ token }: Props) {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ github: "", name: "", x_handle: "", bio: "", tags: "", github_aliases: "" });
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
   const [editForm, setEditForm] = useState<EditFormState>({
     name: "", x_handle: "", bio: "", tags: "", github_aliases: "",
     x_followers: "", x_posts_count: "", x_notes: "",
   });
 
-  const load = useCallback(() => {
-    setLoading(true);
-    adminFetchMasters(token)
-      .then(setMasters)
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, [token]);
+  const load = useCallback(() => setReloadTick((n) => n + 1), []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setLoading(true);
+      adminFetchMasters(token)
+        .then((res) => { if (!cancelled) setMasters(res); })
+        .catch((err: unknown) => { if (!cancelled) setError(errMsg(err)); })
+        .finally(() => { if (!cancelled) setLoading(false); });
+    });
+    return () => { cancelled = true; };
+  }, [token, reloadTick]);
 
   const handleCreate = async () => {
     if (!form.github || !form.name) return;
@@ -66,8 +76,8 @@ export function MastersPage({ token }: Props) {
       setForm({ github: "", name: "", x_handle: "", bio: "", tags: "", github_aliases: "" });
       setShowForm(false);
       load();
-    } catch (e: any) {
-      setError(e.message);
+    } catch (err: unknown) {
+      setError(errMsg(err));
     }
   };
 
@@ -76,8 +86,8 @@ export function MastersPage({ token }: Props) {
     try {
       await adminDeleteMaster(token, id);
       load();
-    } catch (e: any) {
-      setError(e.message);
+    } catch (err: unknown) {
+      setError(errMsg(err));
     }
   };
 
@@ -129,73 +139,75 @@ export function MastersPage({ token }: Props) {
       });
       setEditingId(null);
       load();
-    } catch (e: any) {
-      setError(e.message);
+    } catch (err: unknown) {
+      setError(errMsg(err));
     }
   };
 
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-gray-900">Skill Masters</h2>
+        <h2 className="text-lg font-semibold text-[var(--ps-text-primary)]">Skill Masters</h2>
         <button
+          type="button"
           onClick={() => setShowForm(!showForm)}
-          className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          className="ps-btn ps-btn-primary text-sm min-h-10"
         >
           {showForm ? "Cancel" : "+ Add Master"}
         </button>
       </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-50 text-red-700 text-sm rounded-lg flex items-center justify-between">
+        <div role="alert" className="mb-4 p-3 bg-rose-500/10 border border-rose-500/30 text-[var(--ps-neon-pink)] text-sm rounded-lg flex items-center justify-between">
           {error}
-          <button onClick={() => setError("")} className="text-red-500 hover:text-red-700 ml-2">✕</button>
+          <button type="button" onClick={() => setError("")} aria-label="Dismiss error" className="text-[var(--ps-neon-pink)] hover:opacity-80 ml-2 px-2 py-1">✕</button>
         </div>
       )}
 
       {showForm && (
-        <div className="mb-6 p-4 bg-white border border-gray-200 rounded-xl space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+        <div className="mb-6 p-4 border rounded-xl space-y-3" style={{ background: "var(--ps-bg-surface)", borderColor: "var(--ps-border)" }}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               value={form.github}
               onChange={(e) => setForm({ ...form, github: e.target.value })}
               placeholder="GitHub username *"
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              className="ps-input text-sm"
             />
             <input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="Display name *"
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              className="ps-input text-sm"
             />
             <input
               value={form.x_handle}
               onChange={(e) => setForm({ ...form, x_handle: e.target.value })}
               placeholder="X handle (optional)"
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              className="ps-input text-sm"
             />
             <input
               value={form.bio}
               onChange={(e) => setForm({ ...form, bio: e.target.value })}
               placeholder="Bio (optional)"
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              className="ps-input text-sm"
             />
             <input
               value={form.tags}
               onChange={(e) => setForm({ ...form, tags: e.target.value })}
               placeholder="Tags (comma separated)"
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              className="ps-input text-sm"
             />
             <input
               value={form.github_aliases}
               onChange={(e) => setForm({ ...form, github_aliases: e.target.value })}
               placeholder="GitHub aliases (comma separated)"
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              className="ps-input text-sm"
             />
           </div>
           <button
+            type="button"
             onClick={handleCreate}
-            className="px-4 py-2 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700"
+            className="ps-btn ps-btn-primary text-sm min-h-10"
           >
             Create
           </button>
@@ -203,7 +215,7 @@ export function MastersPage({ token }: Props) {
       )}
 
       {loading ? (
-        <div className="text-sm text-gray-400">Loading...</div>
+        <div className="text-sm text-[var(--ps-text-muted)]">Loading...</div>
       ) : (
         <>
           {/* Edit panel (shows above table when editing) */}
@@ -211,85 +223,85 @@ export function MastersPage({ token }: Props) {
             const m = masters.find((x) => x.id === editingId);
             if (!m) return null;
             return (
-              <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-3">
+              <div className="mb-4 p-4 border rounded-xl space-y-3" style={{ background: "var(--hover-surface)", borderColor: "var(--ps-border-glow)" }}>
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-blue-800">
+                  <h3 className="text-sm font-semibold text-[var(--ps-neon-cyan)]">
                     Editing: {m.github}
                   </h3>
                   <div className="space-x-2">
-                    <button onClick={handleSaveEdit} className="px-3 py-1.5 text-xs bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">
+                    <button type="button" onClick={handleSaveEdit} className="px-3 py-1.5 text-xs font-medium bg-emerald-500/15 text-[var(--ps-neon-green)] border border-emerald-500/30 rounded-lg hover:bg-emerald-500/25 cursor-pointer">
                       Save
                     </button>
-                    <button onClick={() => setEditingId(null)} className="px-3 py-1.5 text-xs bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300">
+                    <button type="button" onClick={() => setEditingId(null)} className="px-3 py-1.5 text-xs rounded-lg border cursor-pointer" style={{ background: "var(--ps-bg-surface)", color: "var(--ps-text-secondary)", borderColor: "var(--ps-border)" }}>
                       Cancel
                     </button>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   <div>
-                    <label className="text-xs text-gray-500 mb-1 block">Name</label>
+                    <label className="text-xs text-[var(--ps-text-secondary)] mb-1 block">Name</label>
                     <input
                       value={editForm.name}
                       onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                      className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                      className="ps-input w-full text-sm"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-500 mb-1 block">X Handle</label>
+                    <label className="text-xs text-[var(--ps-text-secondary)] mb-1 block">X Handle</label>
                     <input
                       value={editForm.x_handle}
                       onChange={(e) => setEditForm({ ...editForm, x_handle: e.target.value })}
-                      className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                      className="ps-input w-full text-sm"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-500 mb-1 block">X Followers</label>
+                    <label className="text-xs text-[var(--ps-text-secondary)] mb-1 block">X Followers</label>
                     <input
                       value={editForm.x_followers}
                       onChange={(e) => setEditForm({ ...editForm, x_followers: e.target.value })}
-                      className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                      className="ps-input w-full text-sm"
                       type="number"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-500 mb-1 block">X Posts</label>
+                    <label className="text-xs text-[var(--ps-text-secondary)] mb-1 block">X Posts</label>
                     <input
                       value={editForm.x_posts_count}
                       onChange={(e) => setEditForm({ ...editForm, x_posts_count: e.target.value })}
-                      className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                      className="ps-input w-full text-sm"
                       type="number"
                     />
                   </div>
                   <div className="lg:col-span-2">
-                    <label className="text-xs text-gray-500 mb-1 block">Bio</label>
+                    <label className="text-xs text-[var(--ps-text-secondary)] mb-1 block">Bio</label>
                     <input
                       value={editForm.bio}
                       onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
-                      className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                      className="ps-input w-full text-sm"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-500 mb-1 block">Tags (comma separated)</label>
+                    <label className="text-xs text-[var(--ps-text-secondary)] mb-1 block">Tags (comma separated)</label>
                     <input
                       value={editForm.tags}
                       onChange={(e) => setEditForm({ ...editForm, tags: e.target.value })}
-                      className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                      className="ps-input w-full text-sm"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-500 mb-1 block">GitHub Aliases (comma sep)</label>
+                    <label className="text-xs text-[var(--ps-text-secondary)] mb-1 block">GitHub Aliases (comma sep)</label>
                     <input
                       value={editForm.github_aliases}
                       onChange={(e) => setEditForm({ ...editForm, github_aliases: e.target.value })}
-                      className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                      className="ps-input w-full text-sm"
                     />
                   </div>
                   <div className="lg:col-span-4">
-                    <label className="text-xs text-gray-500 mb-1 block">Notes</label>
+                    <label className="text-xs text-[var(--ps-text-secondary)] mb-1 block">Notes</label>
                     <input
                       value={editForm.x_notes}
                       onChange={(e) => setEditForm({ ...editForm, x_notes: e.target.value })}
-                      className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm"
+                      className="ps-input w-full text-sm"
                       placeholder="Admin notes..."
                     />
                   </div>
@@ -298,18 +310,18 @@ export function MastersPage({ token }: Props) {
             );
           })()}
 
-          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 border-b border-gray-100">
+          <div className="border rounded-xl overflow-x-auto" style={{ background: "var(--ps-bg-surface)", borderColor: "var(--ps-border)" }}>
+            <table className="w-full text-sm min-w-[780px]">
+              <thead className="border-b" style={{ background: "var(--ps-bg-elevated)", borderColor: "var(--ps-border)" }}>
                 <tr>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">GitHub</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">Name</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">X Handle</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">Followers</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">Posts</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">Tags</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">Active</th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-500">Actions</th>
+                  <th className="text-left px-4 py-3 font-medium text-[var(--ps-text-secondary)]">GitHub</th>
+                  <th className="text-left px-4 py-3 font-medium text-[var(--ps-text-secondary)]">Name</th>
+                  <th className="text-left px-4 py-3 font-medium text-[var(--ps-text-secondary)]">X Handle</th>
+                  <th className="text-left px-4 py-3 font-medium text-[var(--ps-text-secondary)]">Followers</th>
+                  <th className="text-left px-4 py-3 font-medium text-[var(--ps-text-secondary)]">Posts</th>
+                  <th className="text-left px-4 py-3 font-medium text-[var(--ps-text-secondary)]">Tags</th>
+                  <th className="text-left px-4 py-3 font-medium text-[var(--ps-text-secondary)]">Active</th>
+                  <th className="text-right px-4 py-3 font-medium text-[var(--ps-text-secondary)]">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -321,46 +333,52 @@ export function MastersPage({ token }: Props) {
                   return (
                     <tr
                       key={m.id}
-                      className={`border-b border-gray-50 hover:bg-gray-50 ${editingId === m.id ? "bg-blue-50" : ""}`}
+                      className="border-b last:border-b-0 transition-colors hover:bg-[var(--hover-surface)]"
+                      style={{
+                        borderColor: "var(--ps-border)",
+                        background: editingId === m.id ? "var(--hover-surface)" : undefined,
+                      }}
                     >
-                      <td className="px-4 py-3 font-medium">{m.github}</td>
-                      <td className="px-4 py-3">{m.name}</td>
-                      <td className="px-4 py-3 text-gray-500">
+                      <td className="px-4 py-3 font-medium text-[var(--ps-text-primary)]">{m.github}</td>
+                      <td className="px-4 py-3 text-[var(--ps-text-primary)]">{m.name}</td>
+                      <td className="px-4 py-3 text-[var(--ps-text-secondary)]">
                         {m.x_handle ? (
-                          <a href={`https://x.com/${m.x_handle}`} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+                          <a href={`https://x.com/${m.x_handle}`} target="_blank" rel="noopener noreferrer" className="text-[var(--ps-neon-cyan)] hover:underline">
                             @{m.x_handle}
                           </a>
                         ) : "-"}
                       </td>
-                      <td className="px-4 py-3 text-gray-500">{m.x_followers?.toLocaleString() || "0"}</td>
-                      <td className="px-4 py-3 text-gray-500">{m.x_posts_count?.toLocaleString() || "0"}</td>
+                      <td className="px-4 py-3 text-[var(--ps-text-secondary)]">{m.x_followers?.toLocaleString() || "0"}</td>
+                      <td className="px-4 py-3 text-[var(--ps-text-secondary)]">{m.x_posts_count?.toLocaleString() || "0"}</td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1">
                           {tags.slice(0, 3).map((tag: string) => (
-                            <span key={tag} className="px-1.5 py-0.5 text-[10px] bg-gray-100 text-gray-600 rounded">
+                            <span key={tag} className="px-1.5 py-0.5 text-[10px] rounded border" style={{ background: "var(--ps-bg-elevated)", color: "var(--ps-text-secondary)", borderColor: "var(--ps-border)" }}>
                               {tag}
                             </span>
                           ))}
                           {tags.length > 3 && (
-                            <span className="text-[10px] text-gray-400">+{tags.length - 3}</span>
+                            <span className="text-[10px] text-[var(--ps-text-muted)]">+{tags.length - 3}</span>
                           )}
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <span className={`px-2 py-0.5 text-xs rounded-full ${m.is_active ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
+                        <span className={`px-2 py-0.5 text-xs rounded-full ${m.is_active ? "bg-emerald-500/10 text-[var(--ps-neon-green)]" : "bg-rose-500/10 text-[var(--ps-neon-pink)]"}`}>
                           {m.is_active ? "Yes" : "No"}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
                         <button
+                          type="button"
                           onClick={() => editingId === m.id ? setEditingId(null) : startEdit(m)}
-                          className={`text-xs ${editingId === m.id ? "text-amber-600 hover:text-amber-800" : "text-blue-500 hover:text-blue-700"}`}
+                          className={`text-xs cursor-pointer hover:underline ${editingId === m.id ? "text-[var(--ps-neon-amber)]" : "text-[var(--ps-neon-cyan)]"}`}
                         >
                           {editingId === m.id ? "Editing..." : "Edit"}
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleDelete(m.id, m.github)}
-                          className="text-xs text-red-500 hover:text-red-700"
+                          className="text-xs text-[var(--ps-neon-pink)] hover:underline cursor-pointer"
                         >
                           Deactivate
                         </button>

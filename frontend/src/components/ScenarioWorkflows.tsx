@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   RiCodeBoxLine,
   RiSearchEyeLine,
@@ -218,13 +218,40 @@ function getRecipeIcon(iconType: string) {
 
 export function ScenarioWorkflows() {
   const { t, lang } = useI18n();
-  const navigate = useNavigate();
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyState, setCopyState] = useState<{ id: string; status: "success" | "error" } | null>(null);
+  const copyTimer = useRef<number | null>(null);
 
-  const handleCopy = (id: string, text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+  useEffect(() => () => { if (copyTimer.current) window.clearTimeout(copyTimer.current); }, []);
+
+  const handleCopy = async (id: string, text: string) => {
+    if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    let ok = false;
+    try {
+      if (navigator?.clipboard?.writeText && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } else {
+        throw new Error("Clipboard unavailable");
+      }
+    } catch {
+      let textarea: HTMLTextAreaElement | null = null;
+      try {
+        textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.top = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        ok = document.execCommand("copy");
+      } catch {
+        ok = false;
+      } finally {
+        textarea?.parentNode?.removeChild(textarea);
+      }
+    }
+    setCopyState({ id, status: ok ? "success" : "error" });
+    copyTimer.current = window.setTimeout(() => setCopyState(null), 2500);
   };
 
   return (
@@ -254,7 +281,8 @@ export function ScenarioWorkflows() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {RECIPES.map((recipe) => {
           const Icon = getRecipeIcon(recipe.iconType);
-          const isCopied = copiedId === recipe.id;
+          const isCopied = copyState?.id === recipe.id && copyState.status === "success";
+          const isCopyError = copyState?.id === recipe.id && copyState.status === "error";
 
           return (
             <div
@@ -291,14 +319,14 @@ export function ScenarioWorkflows() {
                   </span>
                   {recipe.tools.map((tool, idx) => (
                     <div key={tool.slug} className="flex items-center gap-1 shrink-0">
-                      <button
-                        onClick={() => navigate(`/skill/${tool.slug}`)}
-                        className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--ps-bg-elevated)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)]/50 hover:text-[var(--ps-neon-cyan)] text-[11px] font-medium text-[var(--ps-text-primary)] transition-colors cursor-pointer"
+                      <Link
+                        to={`/skill/${tool.slug}`}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--ps-bg-elevated)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)]/50 hover:text-[var(--ps-neon-cyan)] text-[11px] font-medium text-[var(--ps-text-primary)] transition-colors"
                         title={`${tool.name} — ${lang === "zh" ? tool.role_zh : tool.role_en}`}
                       >
                         <span>{tool.name}</span>
                         <RiExternalLinkLine className="w-2.5 h-2.5 opacity-40" />
-                      </button>
+                      </Link>
                       {idx < recipe.tools.length - 1 && (
                         <RiArrowRightLine className="w-3 h-3 text-[var(--ps-text-muted)] shrink-0" />
                       )}
@@ -318,17 +346,22 @@ export function ScenarioWorkflows() {
                 </p>
 
                 <button
+                  type="button"
                   onClick={() => handleCopy(recipe.id, recipe.snippet)}
-                  className="flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--ps-neon-cyan)]/10 text-[var(--ps-neon-cyan)] hover:bg-[var(--ps-neon-cyan)] hover:text-black border border-[var(--ps-neon-cyan)]/25 transition-all cursor-pointer shrink-0 self-end sm:self-auto"
+                  className="min-h-10 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)] hover:bg-[var(--ps-neon-cyan)] hover:text-[var(--ps-on-selected)] border border-[var(--ps-border-glow)] transition-all cursor-pointer shrink-0 self-end sm:self-auto"
                 >
                   {isCopied ? (
                     <>
-                      <RiCheckLine className="w-3 h-3 text-emerald-400" />
-                      <span className="text-emerald-400">{t("recipes.copied")}</span>
+                      <RiCheckLine className="w-3.5 h-3.5" />
+                      <span>{t("recipes.copied")}</span>
                     </>
+                  ) : isCopyError ? (
+                    <span className="text-[var(--ps-neon-pink)]">
+                      {lang === "zh" ? "复制失败" : "Copy failed"}
+                    </span>
                   ) : (
                     <>
-                      <RiFileCopyLine className="w-3 h-3" />
+                      <RiFileCopyLine className="w-3.5 h-3.5" />
                       <span>{t("recipes.copyConfig")}</span>
                     </>
                   )}

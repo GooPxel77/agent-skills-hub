@@ -60,7 +60,7 @@ export function QualityRadar({ completeness, clarity, specificity, examples, str
             key={r}
             points={angles.map((a) => polarToXY(a, r * maxR).join(",")).join(" ")}
             fill="none"
-            stroke="#e5e7eb"
+            stroke="var(--border-strong)"
             strokeWidth={0.5}
           />
         ))}
@@ -68,21 +68,21 @@ export function QualityRadar({ completeness, clarity, specificity, examples, str
         {/* Axis lines */}
         {angles.map((a, i) => {
           const [ex, ey] = polarToXY(a, maxR);
-          return <line key={i} x1={cx} y1={cy} x2={ex} y2={ey} stroke="#d1d5db" strokeWidth={0.5} />;
+          return <line key={i} x1={cx} y1={cy} x2={ex} y2={ey} stroke="var(--border-strong)" strokeWidth={0.5} />;
         })}
 
         {/* Data polygon */}
         <polygon
           points={dataPoints.map((p) => p.join(",")).join(" ")}
-          fill="rgba(59, 130, 246, 0.15)"
-          stroke="#3b82f6"
+          fill="var(--hover-surface)"
+          stroke="var(--ps-neon-cyan)"
           strokeWidth={1.5}
         />
-        <path d={dataPath} fill="rgba(59, 130, 246, 0.08)" />
+        <path d={dataPath} fill="var(--hover-surface)" />
 
         {/* Data dots */}
         {dataPoints.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={2.5} fill="#3b82f6" />
+          <circle key={i} cx={x} cy={y} r={2.5} fill="var(--ps-neon-cyan)" />
         ))}
 
         {/* Labels */}
@@ -101,7 +101,7 @@ export function QualityRadar({ completeness, clarity, specificity, examples, str
               x={lx}
               y={ly + dy}
               textAnchor={anchor}
-              className="fill-gray-500"
+              style={{ fill: "var(--ps-text-secondary)" }}
               fontSize={size === "sm" ? 8 : 10}
             >
               {label}
@@ -125,7 +125,8 @@ export function QualityRadar({ completeness, clarity, specificity, examples, str
               x={px + offsetX}
               y={py + offsetY}
               textAnchor="middle"
-              className="fill-blue-600 font-medium"
+              style={{ fill: "var(--ps-neon-cyan)" }}
+              className="font-medium"
               fontSize={size === "sm" ? 7 : 9}
             >
               {(val * 100).toFixed(0)}
@@ -133,9 +134,9 @@ export function QualityRadar({ completeness, clarity, specificity, examples, str
           );
         })}
       </svg>
-      <div className="mt-1 text-xs text-gray-500">
+      <div className="mt-1 text-xs text-[var(--ps-text-secondary)]">
         Quality: <span className="font-semibold text-[var(--ps-neon-cyan)]">{(avg * 100).toFixed(0)}</span>/100
-        {dimLabel && <span className="ml-1 text-gray-400">{dimLabel}</span>}
+        {dimLabel && <span className="ml-1 text-[var(--ps-text-muted)]">{dimLabel}</span>}
       </div>
     </div>
   );

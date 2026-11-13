@@ -5,14 +5,14 @@ import type { SkillsQueryParams } from "../types/skill";
 const DEFAULT_PARAMS: SkillsQueryParams = {
   page: 1,
   page_size: 20,
-  sort_by: "stars",
+  sort_by: "last_commit_at",
   sort_order: "desc",
 };
 
 /**
  * Syncs SkillsQueryParams with URL search parameters.
  * Enables shareable/bookmarkable filter URLs like:
- *   /?tab=explore&search=mcp&category=mcp-server&sort_by=stars&page=2
+ *   /?tab=explore&search=mcp&category=mcp-server&sort_by=last_commit_at&page=2
  */
 export function useUrlParams() {
   const [searchParams, setSearchParams] = useSearchParams();

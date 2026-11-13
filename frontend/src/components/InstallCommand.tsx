@@ -105,7 +105,7 @@ export function InstallCommand({ skill }: Props) {
         <button
           type="button"
           onClick={handleCopy}
-          className="shrink-0 h-8 px-3 min-w-[70px] flex items-center justify-center gap-1.5 rounded-md border border-[var(--ps-border)] bg-[var(--ps-bg-surface)] text-xs font-medium text-[var(--ps-text-secondary)] hover:text-[var(--ps-neon-cyan)] hover:border-[var(--ps-border-glow)] transition-colors cursor-pointer focus:outline-none focus:ring-1 focus:ring-[var(--ps-neon-cyan)]"
+          className="shrink-0 min-h-10 px-3 min-w-[72px] flex items-center justify-center gap-1.5 rounded-md border border-[var(--ps-border)] bg-[var(--ps-bg-surface)] text-xs font-medium text-[var(--ps-text-secondary)] hover:text-[var(--ps-neon-cyan)] hover:border-[var(--ps-border-glow)] transition-colors cursor-pointer"
           aria-label={isZh ? "复制克隆命令" : "Copy clone command"}
           title={isZh ? "复制克隆命令" : "Copy clone command"}
         >

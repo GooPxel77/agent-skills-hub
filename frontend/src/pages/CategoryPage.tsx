@@ -7,6 +7,7 @@ import { SkeletonCards } from "../components/SkeletonCards";
 import { Pagination } from "../components/Pagination";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
+import { useI18n } from "../i18n/I18nContext";
 import type { PaginatedSkills, Skill } from "../types/skill";
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -23,32 +24,46 @@ const ALL_CATEGORIES = Object.keys(CATEGORY_LABELS);
 
 export function CategoryPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { lang } = useI18n();
   const navigate = useNavigate();
   const [data, setData] = useState<PaginatedSkills | null>(null);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
+  const [error, setError] = useState<string | null>(null);
+  const [pageState, setPageState] = useState<{ slug: string | undefined; page: number }>({ slug, page: 1 });
+  const [retryCount, setRetryCount] = useState(0);
+  const page = pageState.slug === slug ? pageState.page : 1;
+  const setPage = useCallback((nextPage: number) => setPageState({ slug, page: nextPage }), [slug]);
 
   const catLabel = CATEGORY_LABELS[slug || ""] || slug || "AI Tool";
 
-  const load = useCallback(() => {
-    if (!slug) return;
-    setLoading(true);
-    fetchSkills({
-      category: slug,
-      sort_by: "stars",
-      sort_order: "desc",
-      page,
-      page_size: 30,
-    })
-      .then(setData)
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [slug, page]);
-
   useEffect(() => {
-    load();
+    if (!slug) return;
+    let cancelled = false;
     window.scrollTo(0, 0);
-  }, [load]);
+    Promise.resolve().then(async () => {
+      if (cancelled) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetchSkills({
+          category: slug,
+          sort_by: "stars",
+          sort_order: "desc",
+          page,
+          page_size: 30,
+        });
+        if (!cancelled) setData(res);
+      } catch (err: unknown) {
+        if (!cancelled) {
+          setData(null);
+          setError(err instanceof Error ? err.message : "Failed to load category");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [slug, page, retryCount]);
 
   const handleShowDetail = useCallback(
     (skill: Skill) => {
@@ -61,7 +76,7 @@ export function CategoryPage() {
   const description = `Discover the top open-source ${catLabel} tools. Browse by stars, quality, and compatibility on Agent Skills Hub.`;
 
   return (
-    <>
+    <div className="min-h-screen flex flex-col">
       <Helmet>
         <title>{title}</title>
         <meta name="description" content={description} />
@@ -87,25 +102,20 @@ export function CategoryPage() {
         <meta name="twitter:image:alt" content={title} />
       </Helmet>
 
-      <SiteHeader />
+      <SiteHeader breadcrumb={[{ label: catLabel }]} />
 
-      <main className="max-w-6xl mx-auto px-4 py-8">
-        {/* Breadcrumb */}
-        <nav className="text-sm text-gray-400 mb-4">
-          <Link to="/" className="text-indigo-500 hover:text-indigo-600">
-            Home
-          </Link>
-          <span className="mx-2">&gt;</span>
-          <span className="text-gray-600">{catLabel}</span>
-        </nav>
-
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
+        <h1 className="text-2xl sm:text-3xl font-bold text-[var(--ps-text-primary)] mb-2">
           {catLabel} Tools
         </h1>
-        <p className="text-gray-500 mb-6">
+        <p className="text-sm sm:text-base text-[var(--ps-text-secondary)] mb-6">
           {data?.total
-            ? `${data.total}+ open-source ${catLabel.toLowerCase()} tools ranked by stars`
-            : `Loading ${catLabel.toLowerCase()} tools...`}
+            ? lang === "zh"
+              ? `共收录 ${data.total.toLocaleString()} 个开源 ${catLabel} 工具，按 GitHub Stars 排序`
+              : `${data.total.toLocaleString()} open-source ${catLabel.toLowerCase()} tools ranked by stars`
+            : lang === "zh"
+              ? `正在加载 ${catLabel} 工具...`
+              : `Loading ${catLabel.toLowerCase()} tools...`}
         </p>
 
         {/* Other category links */}
@@ -114,7 +124,7 @@ export function CategoryPage() {
             <Link
               key={c}
               to={`/category/${c}`}
-              className="px-3 py-1 text-sm rounded-full border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600 transition-colors"
+              className="min-h-11 inline-flex items-center px-3.5 py-1.5 text-sm rounded-full border border-[var(--ps-border)] bg-[var(--ps-bg-elevated)] text-[var(--ps-text-secondary)] hover:border-[var(--ps-border-glow)] hover:text-[var(--ps-neon-cyan)] transition-colors"
             >
               {CATEGORY_LABELS[c]}
             </Link>
@@ -124,6 +134,13 @@ export function CategoryPage() {
         {/* Skills grid */}
         {loading ? (
           <SkeletonCards count={12} />
+        ) : error ? (
+          <div role="alert" className="p-6 rounded-xl border border-[var(--ps-border)] bg-[var(--ps-bg-card)] text-center space-y-3">
+            <p className="text-sm text-[var(--ps-neon-pink)]">{error}</p>
+            <button type="button" onClick={() => setRetryCount((c) => c + 1)} className="ps-btn text-sm">
+              {lang === "zh" ? "重试" : "Try again"}
+            </button>
+          </div>
         ) : data?.items?.length ? (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -146,23 +163,23 @@ export function CategoryPage() {
             )}
           </>
         ) : (
-          <p className="text-center text-gray-400 py-16">
-            No skills found in this category.
+          <p className="text-center text-[var(--ps-text-muted)] py-16">
+            {lang === "zh" ? "该分类下暂无技能。" : "No skills found in this category."}
           </p>
         )}
 
         {/* Back to home */}
         <div className="text-center mt-12">
           <Link
-            to="/"
-            className="inline-block px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+            to="/?tab=explore"
+            className="ps-btn ps-btn-primary"
           >
-            Explore All Skills
+            {lang === "zh" ? "浏览全部技能" : "Explore All Skills"}
           </Link>
         </div>
       </main>
 
       <SiteFooter />
-    </>
+    </div>
   );
 }

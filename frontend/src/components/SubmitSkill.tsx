@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, ShieldCheck, Zap, Check } from "lucide-react";
+import { RiAddLine, RiShieldCheckLine, RiFlashlightLine, RiCheckLine } from "@remixicon/react";
 import { BrandLogo } from "./icons/BrandLogo";
 import { submitSkill, submitMasterApplication, submitWorkflow } from "../api/client";
 import { useI18n } from "../i18n/I18nContext";
@@ -47,8 +47,8 @@ function SkillForm({ t, navigate }: { t: (key: TransKey) => string; navigate: Re
       if (res.status === "submitted") {
         setUrl("");
       }
-    } catch (err: any) {
-      setResult({ status: "error", message: err.message || "Submission failed" });
+    } catch (err: unknown) {
+      setResult({ status: "error", message: err instanceof Error ? err.message : "Submission failed" });
     } finally {
       setSubmitting(false);
     }
@@ -58,7 +58,7 @@ function SkillForm({ t, navigate }: { t: (key: TransKey) => string; navigate: Re
     <>
       <div className="flex items-start gap-3 mb-4">
         <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'rgba(0, 240, 255, 0.1)', border: '1px solid rgba(0, 240, 255, 0.2)' }}>
-          <Plus className="w-5 h-5" style={{ color: 'var(--ps-neon-cyan)' }} />
+          <RiAddLine className="w-5 h-5" style={{ color: 'var(--ps-neon-cyan)' }} />
         </div>
         <div>
           <h3 className="font-semibold" style={{ color: 'var(--ps-text-primary)' }}>{t("submit.title")}</h3>
@@ -98,7 +98,7 @@ function SkillForm({ t, navigate }: { t: (key: TransKey) => string; navigate: Re
               : "ps-badge-pink"
           }`} style={{ display: 'block', borderRadius: 'var(--ps-radius-sm)' }}>
           {result.status === "submitted" && (
-            <Check className="w-4 h-4 inline -mt-0.5 mr-1.5" />
+            <RiCheckLine className="w-4 h-4 inline -mt-0.5 mr-1.5" />
           )}
           {result.message}
         </div>
@@ -134,8 +134,8 @@ export function MasterForm({ t }: { t: (key: TransKey) => string }) {
         setBio("");
         setRepoUrls("");
       }
-    } catch (err: any) {
-      setResult({ status: "error", message: err.message || "Submission failed" });
+    } catch (err: unknown) {
+      setResult({ status: "error", message: err instanceof Error ? err.message : "Submission failed" });
     } finally {
       setSubmitting(false);
     }
@@ -145,7 +145,7 @@ export function MasterForm({ t }: { t: (key: TransKey) => string }) {
     <>
       <div className="flex items-start gap-3 mb-4">
         <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'rgba(168, 85, 247, 0.1)', border: '1px solid rgba(168, 85, 247, 0.2)' }}>
-          <ShieldCheck className="w-5 h-5" style={{ color: 'var(--ps-neon-purple)' }} />
+          <RiShieldCheckLine className="w-5 h-5" style={{ color: 'var(--ps-neon-purple)' }} />
         </div>
         <div>
           <h3 className="font-semibold" style={{ color: 'var(--ps-text-primary)' }}>{t("submit.masterTitle")}</h3>
@@ -173,7 +173,7 @@ export function MasterForm({ t }: { t: (key: TransKey) => string }) {
       {result && (
         <div className={`mt-3 px-3 py-2 rounded-lg text-sm ${result.status === "submitted" ? "ps-badge-new" : "ps-badge-pink"
           }`} style={{ display: 'block', borderRadius: 'var(--ps-radius-sm)' }}>
-          {result.status === "submitted" && <Check className="w-4 h-4 inline -mt-0.5 mr-1.5" />}
+          {result.status === "submitted" && <RiCheckLine className="w-4 h-4 inline -mt-0.5 mr-1.5" />}
           {result.message}
         </div>
       )}
@@ -232,8 +232,8 @@ export function WorkflowForm({ t }: { t: (key: TransKey) => string }) {
           { name: "", slug: "", description: "" },
         ]);
       }
-    } catch (err: any) {
-      setResult({ status: "error", message: err.message || "Submission failed" });
+    } catch (err: unknown) {
+      setResult({ status: "error", message: err instanceof Error ? err.message : "Submission failed" });
     } finally {
       setSubmitting(false);
     }
@@ -245,7 +245,7 @@ export function WorkflowForm({ t }: { t: (key: TransKey) => string }) {
     <>
       <div className="flex items-start gap-3 mb-4">
         <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'rgba(168, 85, 247, 0.1)', border: '1px solid rgba(168, 85, 247, 0.2)' }}>
-          <Zap className="w-5 h-5" style={{ color: 'var(--ps-neon-purple)' }} />
+          <RiFlashlightLine className="w-5 h-5" style={{ color: 'var(--ps-neon-purple)' }} />
         </div>
         <div>
           <h3 className="font-semibold" style={{ color: 'var(--ps-text-primary)' }}>{t("submit.workflowTitle")}</h3>
@@ -300,7 +300,7 @@ export function WorkflowForm({ t }: { t: (key: TransKey) => string }) {
       {result && (
         <div className={`mt-3 px-3 py-2 rounded-lg text-sm ${result.status === "submitted" ? "ps-badge-new" : "ps-badge-pink"
           }`} style={{ display: 'block', borderRadius: 'var(--ps-radius-sm)' }}>
-          {result.status === "submitted" && <Check className="w-4 h-4 inline -mt-0.5 mr-1.5" />}
+          {result.status === "submitted" && <RiCheckLine className="w-4 h-4 inline -mt-0.5 mr-1.5" />}
           {result.message}
         </div>
       )}

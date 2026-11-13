@@ -241,7 +241,7 @@ export function SiteFooter() {
         style={{ color: "var(--ps-text-muted)" }}
       >
         <span>
-          © {new Date().getFullYear()} Agent Skills Hub · Maintained by
+          © {new Date().getFullYear()} Agent Skills Hub · Maintained by{" "}
           postsoma-2050
         </span>
         <span className="flex items-center gap-1.5">
@@ -249,7 +249,7 @@ export function SiteFooter() {
             className="w-1.5 h-1.5 rounded-full animate-pulse"
             style={{ background: "var(--ps-neon-green)" }}
           />
-          Updated periodically.
+          {t("footer.autoUpdated")}
         </span>
       </div>
     </footer>

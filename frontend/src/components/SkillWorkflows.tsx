@@ -1,5 +1,5 @@
 import { createElement, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   RiServerLine,
   RiSparklingLine,
@@ -56,7 +56,6 @@ function getCategoryIcon(iconName: string) {
 
 export function SkillWorkflows() {
   const { t, lang } = useI18n();
-  const navigate = useNavigate();
   const [categories, setCategories] = useState<CategoryData[]>([]);
   const [activeCatId, setActiveCatId] = useState<string>("mcp-server");
   const [loading, setLoading] = useState(true);
@@ -98,13 +97,13 @@ export function SkillWorkflows() {
           </p>
         </div>
 
-        <button
-          onClick={() => navigate("/?tab=explore")}
+        <Link
+          to="/?tab=explore"
           className="text-xs font-medium text-[var(--ps-neon-cyan)] hover:underline flex items-center gap-1 self-start sm:self-auto cursor-pointer"
         >
           <span>{lang === "zh" ? "进入全部筛选检索" : "Open Full Explorer"}</span>
           <RiArrowRightLine className="w-3 h-3" />
-        </button>
+        </Link>
       </div>
 
       {/* Compact Category Pills Bar */}
@@ -117,10 +116,12 @@ export function SkillWorkflows() {
 
           return (
             <button
+              type="button"
               key={cat.id}
               onClick={() => setActiveCatId(cat.id)}
               title={tooltip}
-              className={`group flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-all duration-200 shrink-0 cursor-pointer border ${
+              aria-pressed={isActive}
+              className={`group min-h-10 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-all duration-200 shrink-0 cursor-pointer border ${
                 isActive
                   ? "bg-[var(--ps-bg-elevated)] border-[var(--ps-neon-cyan)] text-[var(--ps-text-primary)] shadow-[0_0_15px_rgba(56,189,248,0.1)]"
                   : "bg-[var(--ps-bg-card)] border-[var(--ps-border)] text-[var(--ps-text-secondary)] hover:border-[var(--ps-border-strong)] hover:text-[var(--ps-text-primary)]"
@@ -137,8 +138,8 @@ export function SkillWorkflows() {
               <span
                 className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
                   isActive
-                    ? "bg-[var(--ps-neon-cyan)]/20 text-[var(--ps-neon-cyan)]"
-                    : "bg-[rgba(255,255,255,0.05)] text-[var(--ps-text-muted)]"
+                    ? "bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)]"
+                    : "bg-[var(--ps-bg-elevated)] text-[var(--ps-text-muted)]"
                 }`}
               >
                 {cat.skill_count >= 1000
@@ -205,11 +206,9 @@ export function SkillWorkflows() {
             </div>
 
             {/* Quick Filter Action Button */}
-            <button
-              onClick={() =>
-                navigate(`/?tab=explore&category=${activeCategory.id}`)
-              }
-              className="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--ps-neon-cyan)]/10 text-[var(--ps-neon-cyan)] border border-[var(--ps-neon-cyan)]/25 hover:bg-[var(--ps-neon-cyan)] hover:text-black transition-all cursor-pointer shrink-0 flex items-center justify-center gap-1.5"
+            <Link
+              to={`/?tab=explore&category=${activeCategory.id}`}
+              className="min-h-10 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)] border border-[var(--ps-border-glow)] hover:bg-[var(--ps-neon-cyan)] hover:text-[var(--ps-on-selected)] transition-all shrink-0 flex items-center justify-center gap-1.5"
             >
               <span>
                 {t("categoryGuide.browseAll").replace(
@@ -218,7 +217,7 @@ export function SkillWorkflows() {
                 )}
               </span>
               <RiExternalLinkLine className="w-3.5 h-3.5" />
-            </button>
+            </Link>
           </div>
 
           {/* Top Ranked Representative Skills Grid (Compact 3-item) */}
@@ -231,10 +230,10 @@ export function SkillWorkflows() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {activeCategory.skills.map((skill) => (
-                <div
+                <Link
                   key={skill.repo_full_name}
-                  onClick={() => navigate(`/skill/${skill.repo_full_name}`)}
-                  className="group p-3 rounded-xl border border-[var(--ps-border)]/70 bg-[var(--ps-bg-elevated)] hover:border-[var(--ps-neon-cyan)]/40 hover:bg-[var(--ps-bg-card-hover)] transition-all cursor-pointer flex flex-col justify-between"
+                  to={`/skill/${skill.repo_full_name}`}
+                  className="group p-3 rounded-xl border border-[var(--ps-border)]/70 bg-[var(--ps-bg-elevated)] hover:border-[var(--ps-neon-cyan)]/40 hover:bg-[var(--ps-bg-card-hover)] transition-all flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-1 mb-1">
@@ -259,7 +258,7 @@ export function SkillWorkflows() {
                       Score {Math.round(skill.score)}
                     </span>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </div>

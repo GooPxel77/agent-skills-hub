@@ -5,6 +5,9 @@ import { mascotConfig } from "../mascot.config"
 import { type MascotSignal, type MascotSnapshot } from "./engine/player"
 import "./mascot.css"
 import { useMascotSenses } from "./engine/senses"
+import { useI18n } from "../i18n/I18nContext"
+
+const DISMISS_KEY = `${mascotConfig.storageKey}-dismissed`
 
 const initialSnapshot: MascotSnapshot = {
   mode: "rest",
@@ -16,7 +19,10 @@ const initialSnapshot: MascotSnapshot = {
 }
 
 export default function SkillMascot() {
-  const [dismissed, setDismissed] = useState(false)
+  const { lang } = useI18n()
+  const [dismissed, setDismissed] = useState(() => {
+    try { return localStorage.getItem(DISMISS_KEY) === "1" } catch { return false }
+  })
   const [snapshot, setSnapshot] = useState(initialSnapshot)
   const [theme, setTheme] = useState<"light" | "dark">("dark")
   const signalsRef = useRef<MascotSignal[]>([])
@@ -70,7 +76,7 @@ export default function SkillMascot() {
 
   return (
     <div className="skill-mascot-boundary">
-      <button type="button" aria-label="Hide mascot" className="pointer-events-auto fixed right-4 bottom-4 min-w-11 min-h-11 rounded-full border border-[var(--ps-border)] bg-[var(--ps-bg-card)] text-[var(--ps-text-secondary)]" onClick={() => setDismissed(true)}>×</button>
+      <button type="button" aria-label={lang === "zh" ? "隐藏桌宠" : "Hide mascot"} title={lang === "zh" ? "隐藏桌宠" : "Hide mascot"} className="pointer-events-auto fixed right-4 bottom-4 min-w-11 min-h-11 rounded-full border border-[var(--ps-border)] bg-[var(--ps-bg-surface)] text-[var(--ps-text-secondary)] hover:text-[var(--ps-text-primary)] hover:border-[var(--ps-border-glow)] shadow-sm transition-colors cursor-pointer" onClick={() => { setDismissed(true); try { localStorage.setItem(DISMISS_KEY, "1") } catch { /* ignore */ } }}>×</button>
     <aside ref={dockRef} data-render-paused={renderPaused || snapshot.mode === "guarded" || snapshot.mode === "shy_wait" ? "true" : "false"} aria-label="Skill Lab mascot" className="skill-mascot-dock" data-mode={snapshot.mode}
       data-behavior={snapshot.behavior ?? "idle"} data-theme={theme} style={style}
       onTransitionEnd={(event) => {
@@ -78,7 +84,7 @@ export default function SkillMascot() {
           enqueue({ type: "transition_end" })
       }}>
       <button ref={buttonRef} type="button" className="skill-mascot-button"
-        aria-label="與 Skill Lab 桌寵互動"
+        aria-label={lang === "zh" ? "与 Skill Lab 桌宠互动" : "Interact with Skill Lab mascot"}
         onPointerEnter={(event) => { if (event.pointerType !== "touch") enqueue({ type: "hover", anchorX: anchorX() }) }}
         onPointerLeave={() => enqueue({ type: "hover_leave" })}
         onClick={() => enqueue({ type: "tap", at: Date.now(), anchorX: anchorX() })}>

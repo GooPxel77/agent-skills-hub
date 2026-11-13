@@ -24,6 +24,7 @@ export function SiteHeader({ showTabs, tab, onTabChange, breadcrumb }: Props) {
   const { t, lang } = useI18n();
   const subNavRef = useRef<HTMLDivElement>(null);
   const [navScroll, setNavScroll] = useState({ left: false, right: false });
+  const prefersReducedMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   // Sub-nav scroll indicator
   useEffect(() => {
@@ -60,12 +61,10 @@ export function SiteHeader({ showTabs, tab, onTabChange, breadcrumb }: Props) {
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link
               to="/about"
-              className="hidden sm:inline-flex text-sm font-medium transition-colors px-2 py-1 rounded cursor-pointer"
+              className="hidden sm:inline-flex min-h-11 items-center text-sm font-medium transition-colors px-2.5 py-1 rounded cursor-pointer hover:text-[var(--ps-neon-cyan)]"
               style={{ color: 'var(--ps-text-secondary)' }}
-              onMouseEnter={(e) => e.currentTarget.style.color = 'var(--ps-neon-cyan)'}
-              onMouseLeave={(e) => e.currentTarget.style.color = 'var(--ps-text-secondary)'}
             >
-              {lang === "zh" ? "關於" : "About"}
+              {lang === "zh" ? "关于" : "About"}
             </Link>
             <ThemeToggle />
             <LanguageToggle />
@@ -75,10 +74,13 @@ export function SiteHeader({ showTabs, tab, onTabChange, breadcrumb }: Props) {
         {/* Tab Navigation or Breadcrumb */}
         {showTabs && onTabChange ? (
           <div className="-mb-2">
-            <div className="flex items-center gap-1 pb-0" style={{ borderBottom: '1px solid var(--ps-border)' }}>
+            <div role="tablist" aria-label={lang === "zh" ? "主视图切换" : "Main views"} className="flex items-center gap-1 pb-0" style={{ borderBottom: '1px solid var(--ps-border)' }}>
               <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "overview"}
                 onClick={() => onTabChange("overview")}
-                className={`px-3 sm:px-4 py-2 sm:py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer ${tab === "overview"
+                className={`min-h-11 px-3 sm:px-4 py-2 sm:py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer ${tab === "overview"
                   ? "text-[var(--ps-neon-cyan)]"
                   : "border-transparent hover:opacity-80"
                   }`}
@@ -91,8 +93,11 @@ export function SiteHeader({ showTabs, tab, onTabChange, breadcrumb }: Props) {
                 {t("tab.overview")}
               </button>
               <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "explore"}
                 onClick={() => onTabChange("explore")}
-                className={`px-3 sm:px-4 py-2 sm:py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer`}
+                className="min-h-11 px-3 sm:px-4 py-2 sm:py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer"
                 style={{
                   borderBottomColor: tab === "explore" ? 'var(--ps-neon-cyan)' : 'transparent',
                   color: tab === "explore" ? 'var(--ps-neon-cyan)' : 'var(--ps-text-secondary)',
@@ -102,8 +107,11 @@ export function SiteHeader({ showTabs, tab, onTabChange, breadcrumb }: Props) {
                 {t("tab.explore")}
               </button>
               <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "favorites"}
                 onClick={() => onTabChange("favorites")}
-                className={`px-3 sm:px-4 py-2 sm:py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer`}
+                className="min-h-11 px-3 sm:px-4 py-2 sm:py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer"
                 style={{
                   borderBottomColor: tab === "favorites" ? 'var(--ps-neon-cyan)' : 'transparent',
                   color: tab === "favorites" ? 'var(--ps-neon-cyan)' : 'var(--ps-text-secondary)',
@@ -121,25 +129,26 @@ export function SiteHeader({ showTabs, tab, onTabChange, breadcrumb }: Props) {
                 )}
                 <div ref={subNavRef} className="flex items-center gap-1.5 py-2 overflow-x-auto scrollbar-hide">
                   {[
-                    { id: "new-this-week", label: "New" },
-                    { id: "picks", label: "Picks" },
-                    { id: "scenarios", label: "Workflows" },
-                    { id: "add-skill", label: "Add Skill" },
+                    { id: "new-this-week", label: lang === "zh" ? "本周最新" : "New" },
+                    { id: "picks", label: lang === "zh" ? "精选推荐" : "Picks" },
+                    { id: "categories", label: lang === "zh" ? "协议分类" : "Categories" },
+                    { id: "scenarios", label: lang === "zh" ? "工作流" : "Workflows" },
+                    { id: "add-skill", label: lang === "zh" ? "添加技能" : "Add Skill" },
                   ].map((sec) => (
                     <button
+                      type="button"
                       key={sec.id}
                       onClick={() => {
                         const el = document.getElementById(sec.id);
                         if (el) {
-                          el.scrollIntoView({ behavior: "smooth", block: "start" });
-                          el.classList.add("animate-glow-pulse");
-                          setTimeout(() => el.classList.remove("animate-glow-pulse"), 2000);
+                          el.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+                          if (!prefersReducedMotion) {
+                            el.classList.add("animate-glow-pulse");
+                            setTimeout(() => el.classList.remove("animate-glow-pulse"), 1800);
+                          }
                         }
                       }}
-                      className="px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                      style={{ color: 'var(--ps-text-secondary)' }}
-                      onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--ps-neon-cyan)'; e.currentTarget.style.background = 'rgba(0, 240, 255, 0.08)'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--ps-text-secondary)'; e.currentTarget.style.background = 'transparent'; }}
+                      className="px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[var(--ps-text-secondary)] hover:text-[var(--ps-neon-cyan)] hover:bg-[var(--hover-surface)]"
                     >
                       {sec.label}
                     </button>

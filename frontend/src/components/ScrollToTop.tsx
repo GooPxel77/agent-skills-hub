@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { RiArrowUpLine } from "@remixicon/react";
+import { useI18n } from "../i18n/I18nContext";
 
 export function ScrollToTop() {
   const [visible, setVisible] = useState(false);
+  const { lang } = useI18n();
 
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > 500);
@@ -12,17 +14,21 @@ export function ScrollToTop() {
 
   if (!visible) return null;
 
+  const reducedMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
   return (
     <button
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className="fixed bottom-6 right-6 w-10 h-10 rounded-full flex items-center justify-center transition-all z-20 cursor-pointer"
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" })}
+      className="fixed bottom-20 right-4 w-11 h-11 rounded-full flex items-center justify-center transition-all z-30 cursor-pointer hover:scale-105"
       style={{
-        background: "var(--ps-bg-elevated)",
+        background: "var(--ps-bg-surface)",
         border: "1px solid var(--ps-border-glow)",
         color: "var(--ps-neon-cyan)",
-        boxShadow: "var(--ps-shadow-glow)",
+        boxShadow: "var(--ps-shadow-soft)",
       }}
-      aria-label="Scroll to top"
+      aria-label={lang === "zh" ? "返回顶部" : "Scroll to top"}
+      title={lang === "zh" ? "返回顶部" : "Scroll to top"}
     >
       <RiArrowUpLine className="w-5 h-5" />
     </button>

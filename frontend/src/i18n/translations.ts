@@ -234,6 +234,13 @@ export const translations = {
     "compare.score": "综合评分",
     "compare.needMore": "至少选择2个技能进行对比",
     "compare.clearAndBack": "清空对比列表并返回",
+    "compare.add": "加入对比",
+    "compare.added": "已加入对比",
+    "compare.full": "最多对比 4 个技能",
+    "compare.remove": "移除对比",
+    "compare.backToExplore": "前往浏览全部",
+    "favorites.emptyTitle": "暂无收藏技能",
+    "favorites.emptyDesc": "尚未收藏任何技能。前往浏览目录，将感兴趣的项目加入收藏。",
 
     // Sync Status
     "sync.healthy": "同步正常",
@@ -548,6 +555,13 @@ export const translations = {
     "compare.score": "Overall Score",
     "compare.needMore": "Select at least 2 skills to compare",
     "compare.clearAndBack": "Clear compare list and go back",
+    "compare.add": "Add to compare",
+    "compare.added": "In compare",
+    "compare.full": "Compare list full (max 4)",
+    "compare.remove": "Remove from compare",
+    "compare.backToExplore": "Explore Skills",
+    "favorites.emptyTitle": "No favorites yet",
+    "favorites.emptyDesc": "You haven't added any skills to your favorites. Explore the collection and save the ones you like.",
 
     // Sync Status
     "sync.healthy": "Sync OK",

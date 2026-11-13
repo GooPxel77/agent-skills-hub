@@ -10,6 +10,7 @@ import { SizeBadge } from "../components/SizeBadge";
 import { explainCompatibility } from "../utils/compatibility";
 import { InstallCommand } from "../components/InstallCommand";
 import { FavoriteButton } from "../components/FavoriteButton";
+import { CompareButton } from "../components/CompareButton";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import type { SkillDetail } from "../types/skill";
@@ -22,56 +23,64 @@ export function SkillDetailPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Support both /skill/:id (numeric) and /skill/:owner/:repo (slug)
-    let fetchPromise: Promise<SkillDetail>;
-    if (owner && repo) {
-      fetchPromise = fetchSkillBySlug(`${owner}/${repo}`);
-    } else if (id) {
-      // Check if id is numeric → fetch by ID, otherwise try as slug
-      if (/^\d+$/.test(id)) {
-        fetchPromise = fetchSkillDetail(Number(id));
-      } else {
-        fetchPromise = fetchSkillBySlug(id);
-      }
-    } else {
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
+    let cancelled = false;
     window.scrollTo(0, 0);
-    fetchPromise
-      .then(setDetail)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      // Support both /skill/:id (numeric) and /skill/:owner/:repo (slug)
+      let fetchPromise: Promise<SkillDetail>;
+      if (owner && repo) {
+        fetchPromise = fetchSkillBySlug(`${owner}/${repo}`);
+      } else if (id) {
+        // Check if id is numeric → fetch by ID, otherwise try as slug
+        if (/^\d+$/.test(id)) {
+          fetchPromise = fetchSkillDetail(Number(id));
+        } else {
+          fetchPromise = fetchSkillBySlug(id);
+        }
+      } else {
+        return;
+      }
+
+      setLoading(true);
+      setError(null);
+      fetchPromise
+        .then((res) => { if (!cancelled) setDetail(res); })
+        .catch((err: unknown) => {
+          if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load skill");
+        })
+        .finally(() => { if (!cancelled) setLoading(false); });
+    });
+    return () => { cancelled = true; };
   }, [id, owner, repo]);
 
 
   if (loading) {
     return (
-      <div className="min-h-screen">
+      <div className="min-h-screen flex flex-col">
         <SiteHeader breadcrumb={[{ label: "..." }]} />
-        <div className="flex items-center justify-center py-32">
+        <div className="flex-1 flex items-center justify-center py-32">
           <div className="text-center">
-            <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto" />
+            <div className="w-8 h-8 border-2 border-[var(--ps-neon-cyan)] border-t-transparent rounded-full animate-spin mx-auto" />
             <p className="text-sm text-[var(--ps-text-muted)] mt-3">{t("detail.loading")}</p>
           </div>
         </div>
+        <SiteFooter />
       </div>
     );
   }
 
   if (error || !detail) {
     return (
-      <div className="min-h-screen">
+      <div className="min-h-screen flex flex-col">
         <SiteHeader breadcrumb={[{ label: "Error" }]} />
-        <div className="flex items-center justify-center py-32">
+        <div className="flex-1 flex items-center justify-center py-32 px-4">
           <div className="text-center">
             <svg className="w-12 h-12 text-[var(--ps-text-muted)] mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
             </svg>
             <h2 className="text-lg font-medium text-[var(--ps-text-primary)]">{error || "Skill not found"}</h2>
-            <Link to="/" className="mt-4 inline-flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
+            <Link to="/" className="mt-4 inline-flex items-center gap-1.5 text-sm text-[var(--ps-neon-cyan)] hover:underline">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
@@ -79,6 +88,7 @@ export function SkillDetailPage() {
             </Link>
           </div>
         </div>
+        <SiteFooter />
       </div>
     );
   }
@@ -139,26 +149,27 @@ export function SkillDetailPage() {
                 {detail.author_name}
               </a>
             </div>
-            <div className="shrink-0">
+            <div className="shrink-0 flex items-center gap-1.5">
+              <CompareButton skill={detail} size="md" />
               <FavoriteButton skillId={detail.id} />
             </div>
           </div>
 
           {/* Title */}
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ps-text-primary)] mb-2">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ps-text-primary)] mb-2 break-words">
             {detail.repo_name}
           </h1>
 
           {/* Description */}
           {detail.description && (
-            <p className="text-sm sm:text-base text-[var(--ps-text-secondary)] leading-relaxed mb-4">
+            <p className="text-sm sm:text-base text-[var(--ps-text-secondary)] leading-relaxed mb-4 break-words">
               {detail.description}
             </p>
           )}
 
           {/* Metadata Badges */}
           <div className="flex flex-wrap gap-2 mb-5">
-            <span className="px-2.5 py-1 text-xs rounded-full bg-[rgba(0,240,255,0.08)] text-[var(--ps-neon-cyan)] border border-[rgba(0,240,255,0.25)] font-medium">
+            <span className="px-2.5 py-1 text-xs rounded-full bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)] border border-[var(--ps-border-glow)] font-medium">
               {detail.category}
             </span>
             {detail.project_type !== detail.category && <ProjectTypeBadge type={detail.project_type} />}
@@ -255,7 +266,7 @@ export function SkillDetailPage() {
                   <span className="text-xs text-[var(--ps-text-secondary)] w-24">{dim.label}</span>
                   <div className="flex-1 h-1.5 bg-[var(--ps-bg-elevated)] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-blue-500 rounded-full transition-all"
+                      className="h-full bg-[var(--ps-neon-cyan)] rounded-full transition-all"
                       style={{ width: `${(dim.value ?? 0) * 100}%` }}
                     />
                   </div>
@@ -279,9 +290,9 @@ export function SkillDetailPage() {
                 <Link
                   key={cs.skill_id}
                   to={`/skill/${cs.skill_id}`}
-                  className="flex items-center gap-3 p-3 bg-[var(--ps-bg-elevated)] rounded-lg cursor-pointer hover:bg-[rgba(0,240,255,0.04)] transition-colors"
+                  className="flex items-center gap-3 p-3 bg-[var(--ps-bg-elevated)] rounded-lg cursor-pointer hover:bg-[var(--hover-surface)] transition-colors border border-transparent hover:border-[var(--ps-border-glow)]"
                 >
-                  <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-bold shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)] border border-[var(--ps-border-glow)] flex items-center justify-center text-xs font-bold shrink-0">
                     {cs.skill_score.toFixed(0)}
                   </div>
                   <div className="w-full flex-1 min-w-0">
@@ -290,7 +301,7 @@ export function SkillDetailPage() {
                     </span>
                     <span className="text-xs text-[var(--ps-text-muted)] block">{explainCompatibility(cs.reason, lang === "zh")}</span>
                   </div>
-                  <span className="text-xs text-green-600 dark:text-green-400 font-medium whitespace-nowrap">
+                  <span className="text-xs text-[var(--ps-neon-green)] font-medium whitespace-nowrap">
                     {lang === "zh" ? "估算 " : "Est. "}{(cs.compatibility_score * 100).toFixed(0)}%
                   </span>
                 </Link>

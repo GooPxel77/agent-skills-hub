@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { translations, type Lang, type TransKey } from "./translations";
 
 interface I18nCtx {
@@ -13,6 +13,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(() => {
     return (localStorage.getItem("lang") as Lang) || "en";
   });
+
+  useEffect(() => {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  }, [lang]);
 
   const switchLang = (l: Lang) => {
     setLang(l);

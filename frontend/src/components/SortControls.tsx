@@ -27,21 +27,23 @@ export function SortControls({
         className="ps-input cursor-pointer"
         style={{ padding: "8px 12px", width: "auto" }}
       >
-        <option value="stars">{lang === "zh" ? "GitHub 星標" : "GitHub Stars"}</option>
-        <option value="score">{lang === "zh" ? "綜合評分" : "Score"}</option>
+        <option value="last_commit_at">{lang === "zh" ? "最近更新" : "Last Updated"}</option>
+        <option value="stars">{lang === "zh" ? "GitHub 星标" : "GitHub Stars"}</option>
+        <option value="score">{lang === "zh" ? "综合评分" : "Score"}</option>
         <option value="quality_score">{t("sort.qualityScore")}</option>
         <option value="star_momentum">{t("sort.momentum")}</option>
-        <option value="last_commit_at">Last Updated</option>
-        <option value="created_at">Created</option>
+        <option value="created_at">{lang === "zh" ? "创建时间" : "Created"}</option>
       </select>
       <button
+        type="button"
         onClick={() => onSortOrderChange(sortOrder === "desc" ? "asc" : "desc")}
-        className="p-2 rounded-lg transition-all cursor-pointer"
+        className="min-w-11 min-h-11 flex items-center justify-center rounded-lg transition-all cursor-pointer"
         style={{
           background: "var(--ps-bg-elevated)",
           border: "1px solid var(--ps-border)",
           color: "var(--ps-text-secondary)",
         }}
+        aria-label={sortOrder === "desc" ? (lang === "zh" ? "降序排列" : "Sort descending") : (lang === "zh" ? "升序排列" : "Sort ascending")}
         title={sortOrder === "desc" ? "Descending" : "Ascending"}
       >
         {sortOrder === "desc" ? (

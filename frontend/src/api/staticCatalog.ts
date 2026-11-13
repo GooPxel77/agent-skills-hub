@@ -47,7 +47,7 @@ export async function staticSkills(params: SkillsQueryParams): Promise<Paginated
     && (!params.min_stars || s.stars>=params.min_stars)
     && (!tiers.size || tiers.has(tier(s.quality_score || 0)))
     && (!words.length || words.every(word => `${s.repo_name} ${s.description} ${s.author_name} ${s.topics}`.toLocaleLowerCase().includes(word))));
-  const sort = ['score','stars','last_commit_at','created_at','quality_score','star_momentum'].includes(params.sort_by) ? params.sort_by : 'stars';
+  const sort = ['score','stars','last_commit_at','created_at','quality_score','star_momentum'].includes(params.sort_by) ? params.sort_by : 'last_commit_at';
   const ascending = params.sort_order==='asc';
   matches.sort((a,b) => {
     const left=a[sort],right=b[sort];

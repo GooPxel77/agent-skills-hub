@@ -1,8 +1,12 @@
+import { Link } from "react-router-dom";
+import { RiExternalLinkLine } from "@remixicon/react";
 import { useI18n } from "../i18n/I18nContext";
 import type { Skill } from "../types/skill";
 import { isNew, timeAgo } from "../utils/time";
 import { getTier } from "./ScoreBadge";
 import { ScoreBadge } from "./ScoreBadge";
+import { CompareButton } from "./CompareButton";
+import { FavoriteButton } from "./FavoriteButton";
 
 interface Props {
   skills: Skill[];
@@ -10,7 +14,7 @@ interface Props {
   onShowDetail?: (skill: Skill) => void;
 }
 
-export function SkillTable({ skills, onSelect: _onSelect, onShowDetail }: Props) {
+export function SkillTable({ skills }: Props) {
   const { t } = useI18n();
 
   return (
@@ -25,37 +29,43 @@ export function SkillTable({ skills, onSelect: _onSelect, onShowDetail }: Props)
             <th className="px-4 py-3 font-medium text-right">{t("table.stars")}</th>
             <th className="px-4 py-3 font-medium text-right hidden sm:table-cell">{t("table.momentum")}</th>
             <th className="px-4 py-3 font-medium text-right hidden md:table-cell">{t("table.updated")}</th>
+            <th className="px-3 py-3 font-medium text-right"><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
           {skills.map((skill) => (
               <tr
                 key={skill.id}
-                onClick={() => onShowDetail?.(skill)}
-                className="border-b border-[var(--ps-border)] hover:bg-[rgba(0,240,255,0.04)] transition-colors cursor-pointer"
+                className="border-b border-[var(--ps-border)] last:border-0 hover:bg-[var(--hover-surface)] transition-colors"
               >
                 <td className="px-4 py-3">
                   <ScoreBadge score={skill.score} size="sm" showTier />
                 </td>
                 <td className="px-4 py-3">
-                  <div className="flex items-center gap-1">
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        window.open(skill.repo_url, "_blank", "noopener");
-                      }}
-                      className="font-medium text-[var(--ps-text-primary)] hover:text-[var(--ps-neon-cyan)] hover:underline transition-colors cursor-pointer"
+                  <div className="flex items-center gap-1.5">
+                    <Link
+                      to={`/skill/${skill.repo_full_name}`}
+                      className="font-medium text-[var(--ps-text-primary)] hover:text-[var(--ps-neon-cyan)] hover:underline transition-colors"
                     >
                       {skill.repo_name}
-                    </span>
+                    </Link>
+                    <a
+                      href={skill.repo_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${skill.repo_name} GitHub`}
+                      className="text-[var(--ps-text-muted)] hover:text-[var(--ps-neon-cyan)] transition-colors p-1"
+                    >
+                      <RiExternalLinkLine className="w-3.5 h-3.5" />
+                    </a>
                     {isNew(skill.first_seen) && (
-                      <span className="px-1 py-0.5 text-[9px] font-bold rounded bg-green-50 dark:bg-green-900/30 text-green-600">NEW</span>
+                      <span className="ps-badge ps-badge-new text-[10px]">NEW</span>
                     )}
                   </div>
                   <div className="text-xs text-[var(--ps-text-muted)] mt-0.5">{skill.author_name}</div>
                 </td>
                 <td className="px-4 py-3 hidden md:table-cell">
-                  <span className="px-2 py-0.5 text-xs rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600">
+                  <span className="ps-badge text-xs">
                     {skill.category}
                   </span>
                 </td>
@@ -64,7 +74,7 @@ export function SkillTable({ skills, onSelect: _onSelect, onShowDetail }: Props)
                     <div className="w-16 h-1.5 bg-[var(--ps-bg-elevated)] rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full ${
-                          skill.quality_score >= 70 ? "bg-emerald-400" : skill.quality_score >= 40 ? "bg-blue-400" : "bg-gray-300"
+                          skill.quality_score >= 70 ? "bg-[var(--ps-neon-green)]" : skill.quality_score >= 40 ? "bg-[var(--ps-neon-cyan)]" : "bg-[var(--ps-text-muted)]"
                         }`}
                         style={{ width: `${Math.min(skill.quality_score, 100)}%` }}
                       />
@@ -76,7 +86,7 @@ export function SkillTable({ skills, onSelect: _onSelect, onShowDetail }: Props)
                 <td className="px-4 py-3 text-right tabular-nums text-[var(--ps-text-primary)]">{skill.stars.toLocaleString()}</td>
                 <td className="px-4 py-3 text-right hidden sm:table-cell">
                   {skill.star_momentum >= 0.05 ? (
-                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-green-50 dark:bg-green-900/30 text-green-600">
+                    <span className="ps-badge ps-badge-new gap-0.5 text-[10px] font-semibold">
                       <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 15l7-7 7 7" />
                       </svg>
@@ -94,6 +104,12 @@ export function SkillTable({ skills, onSelect: _onSelect, onShowDetail }: Props)
                 </td>
                 <td className="px-4 py-3 text-right text-[var(--ps-text-muted)] hidden md:table-cell">
                   {timeAgo(skill.last_commit_at)}
+                </td>
+                <td className="px-3 py-3 text-right">
+                  <div className="inline-flex items-center justify-end gap-1">
+                    <CompareButton skill={skill} size="sm" />
+                    <FavoriteButton skillId={skill.id} size="sm" />
+                  </div>
                 </td>
               </tr>
           ))}

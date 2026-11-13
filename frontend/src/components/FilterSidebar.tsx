@@ -78,15 +78,15 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
         <div className="flex flex-wrap gap-1">
           {STAR_PRESETS.map(({ label, value }) => (
             <button
+              type="button"
               key={value}
               onClick={() => setMinStars(value)}
-              className="ps-btn text-xs cursor-pointer"
+              aria-pressed={params.min_stars === value}
+              className="min-h-10 lg:min-h-8 px-3 py-1 rounded-full text-xs transition-colors cursor-pointer"
               style={{
-                padding: '4px 12px',
-                fontSize: '12px',
                 background: params.min_stars === value ? 'var(--ps-gradient-neon)' : 'var(--ps-bg-elevated)',
                 color: params.min_stars === value ? 'var(--ps-on-selected)' : 'var(--ps-text-secondary)',
-                border: params.min_stars === value ? 'none' : '1px solid var(--ps-border)',
+                border: params.min_stars === value ? '1px solid transparent' : '1px solid var(--ps-border)',
                 fontWeight: params.min_stars === value ? 600 : 400,
               }}
             >
@@ -101,13 +101,15 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
         <h4 className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--ps-neon-cyan)' }}>
           {t("table.category")}
         </h4>
-        <div className="space-y-0.5 max-h-48 overflow-y-auto">
+        <div className="space-y-0.5 max-h-56 overflow-y-auto">
           <button
+            type="button"
             onClick={() => onUpdate({ category: undefined })}
-            className="w-full text-left px-2 py-1 text-xs rounded transition-colors cursor-pointer"
+            aria-pressed={!params.category}
+            className="w-full min-h-10 lg:min-h-8 text-left px-2.5 py-1.5 text-xs rounded transition-colors cursor-pointer flex items-center"
             style={{
               color: !params.category ? 'var(--ps-neon-cyan)' : 'var(--ps-text-secondary)',
-              background: !params.category ? 'rgba(0, 240, 255, 0.08)' : 'transparent',
+              background: !params.category ? 'var(--hover-surface)' : 'transparent',
               fontWeight: !params.category ? 500 : 400,
             }}
           >
@@ -115,12 +117,14 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
           </button>
           {categories.map((cat) => (
             <button
+              type="button"
               key={cat.name}
               onClick={() => onUpdate({ category: params.category === cat.name ? undefined : cat.name })}
-              className="w-full text-left px-2 py-1 text-xs rounded transition-colors cursor-pointer flex items-center justify-between"
+              aria-pressed={params.category === cat.name}
+              className="w-full min-h-10 lg:min-h-8 text-left px-2.5 py-1.5 text-xs rounded transition-colors cursor-pointer flex items-center justify-between gap-2"
               style={{
                 color: params.category === cat.name ? 'var(--ps-neon-cyan)' : 'var(--ps-text-secondary)',
-                background: params.category === cat.name ? 'rgba(0, 240, 255, 0.08)' : 'transparent',
+                background: params.category === cat.name ? 'var(--hover-surface)' : 'transparent',
                 fontWeight: params.category === cat.name ? 500 : 400,
               }}
             >
@@ -139,15 +143,15 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
         <div className="flex flex-wrap gap-1">
           {["micro", "small", "medium", "large"].map((s) => (
             <button
+              type="button"
               key={s}
               onClick={() => onUpdate({ size_category: params.size_category === s ? undefined : s })}
-              className="ps-btn text-xs cursor-pointer"
+              aria-pressed={params.size_category === s}
+              className="min-h-10 lg:min-h-8 px-3 py-1 rounded-full text-xs transition-colors cursor-pointer"
               style={{
-                padding: '4px 12px',
-                fontSize: '12px',
                 background: params.size_category === s ? 'var(--ps-gradient-neon)' : 'var(--ps-bg-elevated)',
                 color: params.size_category === s ? 'var(--ps-on-selected)' : 'var(--ps-text-secondary)',
-                border: params.size_category === s ? 'none' : '1px solid var(--ps-border)',
+                border: params.size_category === s ? '1px solid transparent' : '1px solid var(--ps-border)',
                 fontWeight: params.size_category === s ? 600 : 400,
               }}
             >
@@ -165,15 +169,15 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
         <div className="flex flex-wrap gap-1">
           {["python", "node", "go", "docker", "claude", "mcp"].map((p) => (
             <button
+              type="button"
               key={p}
               onClick={() => onUpdate({ platform: params.platform === p ? undefined : p })}
-              className="ps-btn text-xs cursor-pointer"
+              aria-pressed={params.platform === p}
+              className="min-h-10 lg:min-h-8 px-3 py-1 rounded-full text-xs transition-colors cursor-pointer"
               style={{
-                padding: '4px 12px',
-                fontSize: '12px',
                 background: params.platform === p ? 'var(--ps-gradient-neon)' : 'var(--ps-bg-elevated)',
                 color: params.platform === p ? 'var(--ps-on-selected)' : 'var(--ps-text-secondary)',
-                border: params.platform === p ? 'none' : '1px solid var(--ps-border)',
+                border: params.platform === p ? '1px solid transparent' : '1px solid var(--ps-border)',
                 fontWeight: params.platform === p ? 600 : 400,
               }}
             >

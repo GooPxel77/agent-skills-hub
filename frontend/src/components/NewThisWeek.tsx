@@ -35,19 +35,19 @@ export function NewThisWeek() {
     { id: "stars", label: t("dataStream.tabMostStars") },
   ];
   const explanation = activeTab === "new"
-    ? (zh ? "以快照發布時間為準，近 7 天首次收錄，按 Star 總數排序。" : "First indexed in the 7 days before publication, ordered by total stars.")
+    ? (zh ? "以快照发布时间为准，近 7 天首次收录，按 Star 总数排序。" : "First indexed in the 7 days before publication, ordered by total stars.")
     : activeTab === "trending"
-    ? (zh ? "快照發布前 7 天建立、至少 50 Star，按建立後平均每日 Star 排序。" : "Created in the 7 days before publication with at least 50 stars, ordered by average stars per day.")
-    : (zh ? "建立至少 180 天、至少 100 Star，按 Star 總數排序。" : "At least 180 days old with 100 or more stars, ordered by total stars.");
+    ? (zh ? "快照发布前 7 天创建、至少 50 Star，按创建后平均每日 Star 排序。" : "Created in the 7 days before publication with at least 50 stars, ordered by average stars per day.")
+    : (zh ? "创建至少 180 天、至少 100 Star，按 Star 总数排序。" : "At least 180 days old with 100 or more stars, ordered by total stars.");
 
   return (
     <section className="mb-10" aria-labelledby="stream-title">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-4">
         <div>
           <h2 id="stream-title" className="text-xl font-semibold text-[var(--ps-text-primary)]">{t("dataStream.title")}</h2>
-          <p className="mt-1 text-sm text-[var(--ps-text-secondary)]">{zh ? "來自已發布的 GitHub 資料快照" : "From the published GitHub catalog snapshot"}</p>
+          <p className="mt-1 text-sm text-[var(--ps-text-secondary)]">{zh ? "来自已发布的 GitHub 数据快照" : "From the published GitHub catalog snapshot"}</p>
         </div>
-        <div className="flex flex-wrap gap-1" role="group" aria-label={zh ? "榜單類型" : "Catalog lists"}>
+        <div className="flex flex-wrap gap-1" role="group" aria-label={zh ? "榜单类型" : "Catalog lists"}>
           {tabs.map(tab => <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} aria-pressed={activeTab === tab.id}
             className={`min-h-11 px-3 text-sm font-medium border-b-2 transition-colors ${activeTab === tab.id ? "border-[var(--ps-neon-cyan)] text-[var(--ps-neon-cyan)]" : "border-transparent text-[var(--ps-text-secondary)] hover:text-[var(--ps-text-primary)]"}`}>
             {tab.label}
@@ -56,13 +56,13 @@ export function NewThisWeek() {
       </div>
       <p className="text-sm text-[var(--ps-text-secondary)] mb-3" aria-live="polite">{explanation}</p>
       <div className="rounded-xl overflow-hidden border border-[var(--ps-border)] bg-[var(--ps-bg-card)]">
-        {loading ? <p role="status" className="p-8 text-sm text-[var(--ps-text-secondary)]">{zh ? "載入中…" : "Loading projects…"}</p>
-        : error ? <div role="alert" className="p-8 text-sm text-[var(--ps-text-secondary)]">{zh ? "無法載入榜單。" : "Could not load this list."} <button className="text-[var(--ps-neon-cyan)] underline underline-offset-4" onClick={() => { setResult(null); setRetry(n => n + 1); }}>{zh ? "重試" : "Try again"}</button></div>
-        : items.length === 0 ? <p className="p-8 text-sm text-[var(--ps-text-secondary)]">{zh ? "目前沒有符合條件的項目。" : "No projects match this list yet."}</p>
+        {loading ? <p role="status" className="p-8 text-sm text-[var(--ps-text-secondary)]">{zh ? "加载中…" : "Loading projects…"}</p>
+        : error ? <div role="alert" className="p-8 text-sm text-[var(--ps-text-secondary)]">{zh ? "无法加载榜单。" : "Could not load this list."} <button type="button" className="text-[var(--ps-neon-cyan)] underline underline-offset-4" onClick={() => { setResult(null); setRetry(n => n + 1); }}>{zh ? "重试" : "Try again"}</button></div>
+        : items.length === 0 ? <p className="p-8 text-sm text-[var(--ps-text-secondary)]">{zh ? "目前没有符合条件的项目。" : "No projects match this list yet."}</p>
         : <ol className="divide-y divide-[var(--ps-border)]">
           {items.map((skill, i) => {
             const date = activeTab === "new" ? skill.first_seen || skill.created_at : skill.last_commit_at || skill.first_seen;
-            const dateLabel = activeTab === "new" ? (skill.first_seen ? (zh ? "收錄" : "Indexed") : (zh ? "建立" : "Created")) : skill.last_commit_at ? (zh ? "提交" : "Updated") : (zh ? "收錄" : "Indexed");
+            const dateLabel = activeTab === "new" ? (skill.first_seen ? (zh ? "收录" : "Indexed") : (zh ? "创建" : "Created")) : skill.last_commit_at ? (zh ? "提交" : "Updated") : (zh ? "收录" : "Indexed");
             return <li key={skill.id} className="relative flex items-center gap-3 px-4 py-4 hover:bg-[var(--ps-bg-card-hover)]">
               <span className="w-5 shrink-0 text-sm tabular-nums text-[var(--ps-text-muted)]">{i + 1}</span>
               <img src={skill.author_avatar_url} alt="" loading="lazy" width={32} height={32} className="w-8 h-8 rounded-full shrink-0" />
@@ -78,7 +78,7 @@ export function NewThisWeek() {
           })}
         </ol>}
         <div className="border-t border-[var(--ps-border)] px-4 py-3 flex justify-end">
-          <Link to="/?tab=explore" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[var(--ps-neon-cyan)] hover:underline underline-offset-4">{zh ? "探索所有項目" : "Explore all projects"}<RiArrowRightLine className="w-4 h-4" /></Link>
+          <Link to="/?tab=explore" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[var(--ps-neon-cyan)] hover:underline underline-offset-4">{zh ? "探索所有项目" : "Explore all projects"}<RiArrowRightLine className="w-4 h-4" /></Link>
         </div>
       </div>
     </section>

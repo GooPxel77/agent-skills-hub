@@ -124,13 +124,14 @@ export function HeroSection({ onSearch }: Props) {
             }}
             placeholder={t("hero.searchPlaceholder")}
             aria-label="Search skills"
-            role="combobox" aria-autocomplete="list" aria-expanded={showDropdown && results.length > 0} aria-controls={showDropdown && results.length > 0 ? listId : undefined}
+            role="combobox" aria-autocomplete="list" aria-expanded={showDropdown && (searching || results.length > 0 || query.trim().length > 0)} aria-controls={showDropdown && results.length > 0 ? listId : undefined}
             aria-activedescendant={showDropdown && activeIdx >= 0 && results[activeIdx] ? `${listId}-${results[activeIdx].id}` : undefined}
             className="w-full bg-[var(--ps-bg-input)] hover:bg-[var(--ps-bg-input)] text-[var(--ps-text-primary)] border border-[var(--ps-border)] focus:border-[var(--ps-neon-cyan)]/50 focus:bg-[var(--ps-bg-input)] focus:ring-2 focus:ring-[var(--ps-neon-cyan)]/15 transition-all duration-300 outline-none rounded-2xl text-sm sm:text-base shadow-sm"
             style={{ paddingLeft: "48px", paddingRight: "48px", height: "52px" }}
           />
           {query && (
             <button
+              type="button"
               onClick={() => {
                 clearTimeout(searchTimer.current);
                 searchRevision.current++;
@@ -139,7 +140,7 @@ export function HeroSection({ onSearch }: Props) {
                 setResults([]);
                 setShowDropdown(false);
               }}
-              className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 cursor-pointer z-10 text-[var(--ps-text-muted)] hover:text-[var(--ps-neon-cyan)] transition-colors"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg cursor-pointer z-10 text-[var(--ps-text-muted)] hover:text-[var(--ps-neon-cyan)] transition-colors"
               aria-label="Clear"
             >
               <RiCloseLine className="w-5 h-5" />
@@ -174,9 +175,9 @@ export function HeroSection({ onSearch }: Props) {
                           setShowDropdown(false);
                         }}
                         onMouseEnter={() => setActiveIdx(i)}
-                        className="flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors border-b border-[rgba(255,255,255,0.03)] last:border-0 hover:bg-[rgba(56,189,248,0.06)]"
+                        className="flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors border-b border-[var(--ps-border)] last:border-0 hover:bg-[var(--hover-surface)]"
                         style={{
-                          background: i === activeIdx ? "rgba(56, 189, 248, 0.06)" : "transparent",
+                          background: i === activeIdx ? "var(--hover-surface)" : "transparent",
                         }}
                       >
                         <img
@@ -215,7 +216,7 @@ export function HeroSection({ onSearch }: Props) {
               )}
               {!searching && query.trim() && results.length === 0 && (
                 <div className="px-4 py-4 text-center text-sm text-[var(--ps-text-muted)]">
-                  No skills found. Press Enter to search explore tab.
+                  {t("explore.noResults")}. {t("explore.noResultsHint")}
                 </div>
               )}
             </div>
@@ -227,9 +228,10 @@ export function HeroSection({ onSearch }: Props) {
           <span className="text-[var(--ps-text-muted)] font-medium">{t("tab.explore")}:</span>
           {quickTags.map((tag) => (
             <button
+              type="button"
               key={tag.query}
               onClick={() => onSearch(tag.query)}
-              className="px-2.5 py-1 rounded-full border border-[var(--ps-border)] bg-[var(--ps-bg-card)] hover:border-[var(--ps-neon-cyan)]/40 hover:text-[var(--ps-neon-cyan)] text-[var(--ps-text-secondary)] transition-colors cursor-pointer"
+              className="min-h-8 px-3 py-1 rounded-full border border-[var(--ps-border)] bg-[var(--ps-bg-card)] hover:border-[var(--ps-neon-cyan)]/40 hover:text-[var(--ps-neon-cyan)] text-[var(--ps-text-secondary)] transition-colors cursor-pointer"
             >
               {tag.label}
             </button>

@@ -10,21 +10,31 @@ interface Props {
   token: string;
 }
 
+function errMsg(err: unknown): string {
+  return err instanceof Error ? err.message : "Operation failed";
+}
+
 export function SearchQueriesPage({ token }: Props) {
   const [queries, setQueries] = useState<SearchQueryData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [newQuery, setNewQuery] = useState("");
+  const [reloadTick, setReloadTick] = useState(0);
 
-  const load = useCallback(() => {
-    setLoading(true);
-    adminFetchSearchQueries(token)
-      .then(setQueries)
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, [token]);
+  const load = useCallback(() => setReloadTick((n) => n + 1), []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setLoading(true);
+      adminFetchSearchQueries(token)
+        .then((res) => { if (!cancelled) setQueries(res); })
+        .catch((err: unknown) => { if (!cancelled) setError(errMsg(err)); })
+        .finally(() => { if (!cancelled) setLoading(false); });
+    });
+    return () => { cancelled = true; };
+  }, [token, reloadTick]);
 
   const handleAdd = async () => {
     if (!newQuery.trim()) return;
@@ -32,8 +42,8 @@ export function SearchQueriesPage({ token }: Props) {
       await adminCreateSearchQuery(token, newQuery.trim());
       setNewQuery("");
       load();
-    } catch (e: any) {
-      setError(e.message);
+    } catch (err: unknown) {
+      setError(errMsg(err));
     }
   };
 
@@ -42,60 +52,63 @@ export function SearchQueriesPage({ token }: Props) {
     try {
       await adminDeleteSearchQuery(token, id);
       load();
-    } catch (e: any) {
-      setError(e.message);
+    } catch (err: unknown) {
+      setError(errMsg(err));
     }
   };
 
   return (
     <div>
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Search Queries</h2>
+      <h2 className="text-lg font-semibold text-[var(--ps-text-primary)] mb-4">Search Queries</h2>
 
-      {error && <div className="mb-4 p-3 bg-red-50 text-red-700 text-sm rounded-lg">{error}</div>}
+      {error && <div role="alert" className="mb-4 p-3 bg-rose-500/10 border border-rose-500/30 text-[var(--ps-neon-pink)] text-sm rounded-lg">{error}</div>}
 
-      <div className="flex gap-2 mb-6">
+      <div className="flex flex-col sm:flex-row gap-2 mb-6">
         <input
           value={newQuery}
           onChange={(e) => setNewQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+          aria-label="New search query"
           placeholder='e.g. mcp-server in:name,topics'
-          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm"
+          className="ps-input flex-1 text-sm"
         />
         <button
+          type="button"
           onClick={handleAdd}
-          className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          className="ps-btn ps-btn-primary text-sm min-h-11"
         >
           Add
         </button>
       </div>
 
       {loading ? (
-        <div className="text-sm text-gray-400">Loading...</div>
+        <div className="text-sm text-[var(--ps-text-muted)]">Loading...</div>
       ) : (
-        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-100">
+        <div className="border rounded-xl overflow-x-auto" style={{ background: "var(--ps-bg-surface)", borderColor: "var(--ps-border)" }}>
+          <table className="w-full text-sm min-w-[520px]">
+            <thead className="border-b" style={{ background: "var(--ps-bg-elevated)", borderColor: "var(--ps-border)" }}>
               <tr>
-                <th className="text-left px-4 py-3 font-medium text-gray-500">Query</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-500">Active</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-500">Added</th>
-                <th className="text-right px-4 py-3 font-medium text-gray-500">Actions</th>
+                <th className="text-left px-4 py-3 font-medium text-[var(--ps-text-secondary)]">Query</th>
+                <th className="text-left px-4 py-3 font-medium text-[var(--ps-text-secondary)]">Active</th>
+                <th className="text-left px-4 py-3 font-medium text-[var(--ps-text-secondary)]">Added</th>
+                <th className="text-right px-4 py-3 font-medium text-[var(--ps-text-secondary)]">Actions</th>
               </tr>
             </thead>
             <tbody>
               {queries.map((q) => (
-                <tr key={q.id} className="border-b border-gray-50 hover:bg-gray-50">
-                  <td className="px-4 py-3 font-mono text-xs">{q.query}</td>
+                <tr key={q.id} className="border-b last:border-b-0 transition-colors hover:bg-[var(--hover-surface)]" style={{ borderColor: "var(--ps-border)" }}>
+                  <td className="px-4 py-3 font-mono text-xs text-[var(--ps-text-primary)]">{q.query}</td>
                   <td className="px-4 py-3">
-                    <span className={`px-2 py-0.5 text-xs rounded-full ${q.is_active ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
+                    <span className={`px-2 py-0.5 text-xs rounded-full ${q.is_active ? "bg-emerald-500/10 text-[var(--ps-neon-green)]" : "bg-rose-500/10 text-[var(--ps-neon-pink)]"}`}>
                       {q.is_active ? "Yes" : "No"}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-gray-500">{new Date(q.created_at).toLocaleDateString()}</td>
+                  <td className="px-4 py-3 text-[var(--ps-text-secondary)]">{new Date(q.created_at).toLocaleDateString()}</td>
                   <td className="px-4 py-3 text-right">
                     <button
+                      type="button"
                       onClick={() => handleDelete(q.id)}
-                      className="text-xs text-red-500 hover:text-red-700"
+                      className="text-xs text-[var(--ps-neon-pink)] hover:underline cursor-pointer"
                     >
                       Remove
                     </button>

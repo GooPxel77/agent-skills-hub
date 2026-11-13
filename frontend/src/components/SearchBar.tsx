@@ -176,22 +176,17 @@ export function SearchBar({ value, onChange }: Props) {
         onFocus={handleFocus}
         placeholder={t("explore.search")}
         aria-label="Search skills"
-            role="combobox" aria-autocomplete="list" aria-expanded={showDropdown && results.length > 0} aria-controls={showDropdown && results.length > 0 ? listId : undefined}
+            role="combobox" aria-autocomplete="list" aria-expanded={showDropdown} aria-controls={showDropdown && results.length > 0 ? listId : undefined}
             aria-activedescendant={showDropdown && activeIdx >= 0 && results[activeIdx] ? `${listId}-${results[activeIdx].id}` : undefined}
-        className="w-full bg-[var(--ps-bg-input)] hover:bg-[rgba(255,255,255,0.04)] text-[var(--ps-text-primary)] border border-[var(--ps-border)] focus:border-[var(--ps-neon-cyan)]/40 focus:bg-[var(--ps-bg-input)] focus:ring-1 focus:ring-[var(--ps-neon-cyan)]/10 transition-all duration-300 outline-none rounded-xl text-sm"
+        className="w-full bg-[var(--ps-bg-input)] text-[var(--ps-text-primary)] border border-[var(--ps-border)] focus:border-[var(--ps-neon-cyan)]/50 focus:ring-2 focus:ring-[var(--ps-neon-cyan)]/15 transition-all duration-200 outline-none rounded-xl text-sm"
         style={{ paddingLeft: "40px", paddingRight: "36px", height: "44px" }}
       />
       {local && (
         <button
+          type="button"
           onClick={handleClear}
-          className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 cursor-pointer z-10 transition-colors"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg cursor-pointer z-10 transition-colors text-[var(--ps-text-muted)] hover:text-[var(--ps-neon-cyan)]"
           style={{ color: "var(--ps-text-muted)" }}
-          onMouseEnter={(e) =>
-            (e.currentTarget.style.color = "var(--ps-neon-cyan)")
-          }
-          onMouseLeave={(e) =>
-            (e.currentTarget.style.color = "var(--ps-text-muted)")
-          }
           aria-label="Clear search"
         >
           <RiCloseLine className="w-4 h-4" />
@@ -243,9 +238,10 @@ export function SearchBar({ value, onChange }: Props) {
               <div className="flex flex-wrap gap-1.5">
                 {recentSearches.map((query) => (
                   <button
+                    type="button"
                     key={query}
                     onClick={() => handleHotKeyword(query)}
-                    className="px-2 py-0.5 rounded text-[10px] border border-[var(--ps-border)] text-[var(--ps-text-secondary)] hover:text-[var(--ps-text-primary)] hover:border-[rgba(255,255,255,0.2)] bg-[var(--ps-bg-input)] cursor-pointer flex items-center gap-1 transition-colors"
+                    className="px-2 py-1 rounded text-xs border border-[var(--ps-border)] text-[var(--ps-text-secondary)] hover:text-[var(--ps-text-primary)] hover:border-[var(--ps-border-glow)] bg-[var(--ps-bg-input)] cursor-pointer flex items-center gap-1 transition-colors"
                   >
                     <RiTimeLine className="w-2.5 h-2.5" />
                     {query}
@@ -270,9 +266,10 @@ export function SearchBar({ value, onChange }: Props) {
               <div className="flex flex-wrap gap-1.5 mt-1.5">
                 {HOT_KEYWORDS.map((kw) => (
                   <button
+                    type="button"
                     key={kw}
                     onClick={() => handleHotKeyword(kw)}
-                    className="px-2 py-0.5 rounded text-[10px] border border-[rgba(0,240,255,0.15)] text-[var(--ps-neon-cyan)] hover:bg-[rgba(0,240,255,0.03)] cursor-pointer transition-all duration-200"
+                    className="px-2 py-1 rounded text-xs border border-[var(--ps-border-glow)] text-[var(--ps-neon-cyan)] hover:bg-[var(--hover-surface)] cursor-pointer transition-colors duration-200"
                   >
                     {kw}
                   </button>
@@ -312,7 +309,7 @@ export function SearchBar({ value, onChange }: Props) {
                     style={{
                       background:
                         i === activeIdx
-                          ? "rgba(0, 240, 255, 0.04)"
+                          ? "var(--hover-surface)"
                           : "transparent",
                     }}
                   >

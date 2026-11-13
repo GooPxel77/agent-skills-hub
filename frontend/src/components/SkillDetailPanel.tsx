@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { X, Star, GitFork, AlertCircle, Tag, Github } from "lucide-react";
+import { RiCloseLine, RiStarLine, RiGitBranchLine, RiErrorWarningLine, RiPriceTag3Line, RiGithubFill } from "@remixicon/react";
 import { fetchSkillDetail } from "../api/client";
 import { useI18n } from "../i18n/I18nContext";
 import type { Skill, SkillDetail } from "../types/skill";
@@ -21,11 +21,16 @@ export function SkillDetailPanel({ skill, onClose, onNavigateSkill }: Props) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
-    fetchSkillDetail(skill.id)
-      .then(setDetail)
-      .catch(console.error)
-      .finally(() => setLoading(false));
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setLoading(true);
+      fetchSkillDetail(skill.id)
+        .then((res) => { if (!cancelled) setDetail(res); })
+        .catch(console.error)
+        .finally(() => { if (!cancelled) setLoading(false); });
+    });
+    return () => { cancelled = true; };
   }, [skill.id]);
 
   useEffect(() => {
@@ -48,11 +53,11 @@ export function SkillDetailPanel({ skill, onClose, onNavigateSkill }: Props) {
       />
 
       {/* Panel */}
-      <div className="fixed inset-0 md:inset-auto md:top-0 md:right-0 md:h-full md:w-full md:max-w-md z-50 animate-slide-in overflow-y-auto"
+      <div role="dialog" aria-modal="true" aria-label={data.repo_name} className="fixed inset-0 md:inset-auto md:top-0 md:right-0 md:h-full md:w-full md:max-w-md z-50 animate-slide-in overflow-y-auto"
         style={{ background: 'var(--ps-bg-base)', borderLeft: '1px solid var(--ps-border)' }}>
         {/* Header */}
         <div className="sticky top-0 px-5 py-4 flex items-center gap-3 z-10 backdrop-blur-xl"
-          style={{ background: 'rgba(10, 14, 26, 0.9)', borderBottom: '1px solid var(--ps-border)' }}>
+          style={{ background: 'var(--surface-overlay)', borderBottom: '1px solid var(--ps-border)' }}>
           <ScoreBadge score={data.score} size="sm" />
           <div className="flex-1 min-w-0">
             <h2 className="font-bold truncate" style={{ color: 'var(--ps-text-primary)' }}>{data.repo_name}</h2>
@@ -62,13 +67,15 @@ export function SkillDetailPanel({ skill, onClose, onNavigateSkill }: Props) {
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg transition-all cursor-pointer"
+            aria-label="Close panel"
+            className="min-w-11 min-h-11 flex items-center justify-center rounded-lg transition-all cursor-pointer"
             style={{ color: 'var(--ps-text-muted)', background: 'var(--ps-bg-elevated)', border: '1px solid var(--ps-border)' }}
             onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--ps-border-glow)'; e.currentTarget.style.color = 'var(--ps-neon-cyan)'; }}
             onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--ps-border)'; e.currentTarget.style.color = 'var(--ps-text-muted)'; }}
           >
-            <X className="w-5 h-5" />
+            <RiCloseLine className="w-5 h-5" />
           </button>
         </div>
 
@@ -101,10 +108,10 @@ export function SkillDetailPanel({ skill, onClose, onNavigateSkill }: Props) {
           {/* Stats row */}
           <div className="grid grid-cols-4 gap-3">
             {[
-              { label: t("detail.stars"), value: data.stars.toLocaleString(), Icon: Star },
-              { label: t("detail.forks"), value: data.forks.toLocaleString(), Icon: GitFork },
-              { label: t("detail.issues"), value: data.open_issues.toLocaleString(), Icon: AlertCircle },
-              { label: t("detail.tokens"), value: data.estimated_tokens > 0 ? `~${(data.estimated_tokens / 1000).toFixed(0)}k` : "-", Icon: Tag },
+              { label: t("detail.stars"), value: data.stars.toLocaleString(), Icon: RiStarLine },
+              { label: t("detail.forks"), value: data.forks.toLocaleString(), Icon: RiGitBranchLine },
+              { label: t("detail.issues"), value: data.open_issues.toLocaleString(), Icon: RiErrorWarningLine },
+              { label: t("detail.tokens"), value: data.estimated_tokens > 0 ? `~${(data.estimated_tokens / 1000).toFixed(0)}k` : "-", Icon: RiPriceTag3Line },
             ].map((stat) => (
               <div key={stat.label} className="rounded-lg p-3 text-center" style={{ background: 'var(--ps-bg-elevated)' }}>
                 <stat.Icon className="w-4 h-4 mx-auto mb-1" style={{ color: 'var(--ps-text-muted)' }} />
@@ -175,17 +182,17 @@ export function SkillDetailPanel({ skill, onClose, onNavigateSkill }: Props) {
               </h4>
               <div className="space-y-2">
                 {detail.compatible_skills.map((cs) => (
-                  <div
+                  <button
+                    type="button"
                     key={cs.skill_id}
                     onClick={() => onNavigateSkill?.(cs.skill_id)}
-                    className={`flex items-center gap-3 p-3 rounded-lg transition-all ${onNavigateSkill ? "cursor-pointer" : ""
+                    disabled={!onNavigateSkill}
+                    className={`w-full text-left flex items-center gap-3 p-3 rounded-lg transition-all hover:bg-[var(--hover-surface)] ${onNavigateSkill ? "cursor-pointer" : ""
                       }`}
                     style={{ background: 'var(--ps-bg-elevated)' }}
-                    onMouseEnter={(e) => { if (onNavigateSkill) e.currentTarget.style.background = 'rgba(0, 240, 255, 0.06)'; }}
-                    onMouseLeave={(e) => { if (onNavigateSkill) e.currentTarget.style.background = 'var(--ps-bg-elevated)'; }}
                   >
                     <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
-                      style={{ background: 'rgba(0, 240, 255, 0.1)', color: 'var(--ps-neon-cyan)', border: '1px solid var(--ps-border-glow)' }}>
+                      style={{ background: 'var(--hover-surface)', color: 'var(--ps-neon-cyan)', border: '1px solid var(--ps-border-glow)' }}>
                       {cs.skill_score.toFixed(0)}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -197,7 +204,7 @@ export function SkillDetailPanel({ skill, onClose, onNavigateSkill }: Props) {
                     <span className="text-xs font-medium whitespace-nowrap" style={{ color: 'var(--ps-neon-green)' }}>
                       {(cs.compatibility_score * 100).toFixed(0)}% {t("detail.match")}
                     </span>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -210,7 +217,7 @@ export function SkillDetailPanel({ skill, onClose, onNavigateSkill }: Props) {
             rel="noopener noreferrer"
             className="ps-btn ps-btn-primary w-full justify-center py-3 text-sm font-medium"
           >
-            <Github className="w-5 h-5" />
+            <RiGithubFill className="w-5 h-5" />
             {t("detail.viewOnGitHub")}
           </a>
         </div>

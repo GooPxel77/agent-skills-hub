@@ -1,25 +1,28 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { JsonLd } from "../components/JsonLd";
 import { useI18n } from "../i18n/I18nContext";
-import { 
-  ShieldCheck, 
-  Cpu, 
-  BookOpen, 
-  Copy, 
-  Check, 
-  Bot, 
-  ExternalLink,
-  Layers,
-  Database,
-  Award
-} from "lucide-react";
+import {
+  RiShieldCheckLine,
+  RiCpuLine,
+  RiBookOpenLine,
+  RiFileCopyLine,
+  RiCheckLine,
+  RiRobot2Line,
+  RiExternalLinkLine,
+  RiStackLine,
+  RiDatabase2Line,
+  RiAwardLine,
+} from "@remixicon/react";
 
 export function AboutPage() {
   const { lang } = useI18n();
-  const [copiedFormat, setCopiedFormat] = useState<string | null>(null);
+  const [copyState, setCopyState] = useState<{ format: string; status: "success" | "error" } | null>(null);
+  const copyTimer = useRef<number | null>(null);
+
+  useEffect(() => () => { if (copyTimer.current) window.clearTimeout(copyTimer.current); }, []);
 
   const bibtexText = `@misc{agentskillshub2026,
   author = {Agent Skills Hub Contributors},
@@ -34,10 +37,35 @@ export function AboutPage() {
 
   const ieeeText = `Agent Skills Hub Contributors, "Agent Skills Hub: Open Discovery & Indexing Platform for AI Agent Capabilities and MCP Servers," 2026. [Online]. Available: https://205055.xyz/about.`;
 
-  const copyToClipboard = (text: string, formatKey: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedFormat(formatKey);
-    setTimeout(() => setCopiedFormat(null), 2000);
+  const copyToClipboard = async (text: string, formatKey: string) => {
+    if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    let ok = false;
+    try {
+      if (navigator?.clipboard?.writeText && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } else {
+        throw new Error("Clipboard unavailable");
+      }
+    } catch {
+      let textarea: HTMLTextAreaElement | null = null;
+      try {
+        textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.top = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        ok = document.execCommand("copy");
+      } catch {
+        ok = false;
+      } finally {
+        textarea?.parentNode?.removeChild(textarea);
+      }
+    }
+    setCopyState({ format: formatKey, status: ok ? "success" : "error" });
+    copyTimer.current = window.setTimeout(() => setCopyState(null), 2500);
   };
 
   const aboutSchema = {
@@ -96,8 +124,8 @@ export function AboutPage() {
         {/* Hero Banner */}
         <section className="text-center space-y-4 max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider"
-               style={{ background: "rgba(0, 240, 255, 0.1)", color: "var(--ps-neon-cyan)", border: "1px solid rgba(0, 240, 255, 0.2)" }}>
-            <ShieldCheck className="w-3.5 h-3.5" />
+               style={{ background: "var(--hover-surface)", color: "var(--ps-neon-cyan)", border: "1px solid var(--ps-border-glow)" }}>
+            <RiShieldCheckLine className="w-3.5 h-3.5" />
             {lang === "zh" ? "权威与 E-E-A-T 质量认证" : "E-E-A-T & Authority Center"}
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight ps-neon-text">
@@ -115,7 +143,7 @@ export function AboutPage() {
           <div className="p-6 rounded-xl border space-y-3 transition-all hover:border-[var(--ps-neon-cyan)]"
                style={{ background: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
             <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: "rgba(79, 70, 229, 0.15)", color: "#818cf8" }}>
-              <Database className="w-5 h-5" />
+              <RiDatabase2Line className="w-5 h-5" />
             </div>
             <h3 className="text-lg font-bold">
               {lang === "zh" ? "10,000+ 技能" : "10,000+ Skills"}
@@ -130,7 +158,7 @@ export function AboutPage() {
           <div className="p-6 rounded-xl border space-y-3 transition-all hover:border-[var(--ps-neon-cyan)]"
                style={{ background: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
             <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: "rgba(16, 185, 129, 0.15)", color: "#34d399" }}>
-              <Award className="w-5 h-5" />
+              <RiAwardLine className="w-5 h-5" />
             </div>
             <h3 className="text-lg font-bold">
               {lang === "zh" ? "透明的质量评级算法" : "Transparent Quality Score"}
@@ -145,7 +173,7 @@ export function AboutPage() {
           <div className="p-6 rounded-xl border space-y-3 transition-all hover:border-[var(--ps-neon-cyan)]"
                style={{ background: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
             <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: "rgba(245, 158, 11, 0.15)", color: "#fbbf24" }}>
-              <Bot className="w-5 h-5" />
+              <RiRobot2Line className="w-5 h-5" />
             </div>
             <h3 className="text-lg font-bold">
               {lang === "zh" ? "零延迟 LLM 机器索引" : "Zero-Latency LLM Feeds"}
@@ -161,7 +189,7 @@ export function AboutPage() {
         {/* Section: Machine Feeds Directory */}
         <section className="p-6 sm:p-8 rounded-2xl border space-y-6" style={{ background: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
           <div className="flex items-center gap-3">
-            <Cpu className="w-6 h-6" style={{ color: "var(--ps-neon-cyan)" }} />
+            <RiCpuLine className="w-6 h-6" style={{ color: "var(--ps-neon-cyan)" }} />
             <h2 className="text-xl sm:text-2xl font-bold">
               {lang === "zh" ? "机器知识喂料与 AI 索引入口 (GEO Center)" : "Machine Feeds & AI Index Directory"}
             </h2>
@@ -179,7 +207,7 @@ export function AboutPage() {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-mono text-sm font-bold text-[var(--ps-neon-cyan)]">/llms.txt</span>
-                  <ExternalLink className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
+                  <RiExternalLinkLine className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
                 </div>
                 <p className="text-xs" style={{ color: "var(--ps-text-muted)" }}>
                   {lang === "zh" ? "精简版 Markdown 目录与核心索引 Map" : "Concise Markdown directory and category mapping"}
@@ -194,7 +222,7 @@ export function AboutPage() {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-mono text-sm font-bold text-[var(--ps-neon-cyan)]">/llms-full.txt</span>
-                  <ExternalLink className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
+                  <RiExternalLinkLine className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
                 </div>
                 <p className="text-xs" style={{ color: "var(--ps-text-muted)" }}>
                   {lang === "zh" ? "包含 Schema、API 及 E-E-A-T 的全量 Manifest" : "Complete technical manifest with schemas and quality gates"}
@@ -209,7 +237,7 @@ export function AboutPage() {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-mono text-sm font-bold text-[var(--ps-neon-cyan)]">/sitemap.xml</span>
-                  <ExternalLink className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
+                  <RiExternalLinkLine className="w-4 h-4 opacity-50 group-hover:opacity-100 transition-opacity" />
                 </div>
                 <p className="text-xs" style={{ color: "var(--ps-text-muted)" }}>
                   {lang === "zh" ? "分层 XML Sitemap 索引与全站 Index" : "Layered XML sitemap index for search crawlers"}
@@ -223,7 +251,7 @@ export function AboutPage() {
         {/* Section: Academic & Media Citation Guide */}
         <section className="p-6 sm:p-8 rounded-2xl border space-y-6" style={{ background: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
           <div className="flex items-center gap-3">
-            <BookOpen className="w-6 h-6" style={{ color: "var(--ps-neon-cyan)" }} />
+            <RiBookOpenLine className="w-6 h-6" style={{ color: "var(--ps-neon-cyan)" }} />
             <h2 className="text-xl sm:text-2xl font-bold">
               {lang === "zh" ? "学术与媒体引用规范 (Citation Guide)" : "Academic & Media Citation Guide"}
             </h2>
@@ -239,13 +267,17 @@ export function AboutPage() {
             <div className="p-4 rounded-xl border space-y-2" style={{ background: "var(--ps-bg-base)", borderColor: "var(--ps-border)" }}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-[var(--ps-neon-cyan)]">BibTeX</span>
-                <button onClick={() => copyToClipboard(bibtexText, "bibtex")} 
-                        className="flex items-center gap-1 text-xs px-2.5 py-1 rounded bg-[var(--bg-surface)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] transition-colors cursor-pointer">
-                  {copiedFormat === "bibtex" ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copiedFormat === "bibtex" ? (lang === "zh" ? "已复制" : "Copied") : (lang === "zh" ? "复制 BibTeX" : "Copy BibTeX")}
+                <button type="button" onClick={() => copyToClipboard(bibtexText, "bibtex")} 
+                        className="min-h-10 flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] transition-colors cursor-pointer">
+                  {copyState?.format === "bibtex" && copyState.status === "success" ? <RiCheckLine className="w-3.5 h-3.5 text-[var(--ps-neon-green)]" /> : <RiFileCopyLine className="w-3.5 h-3.5" />}
+                  {copyState?.format === "bibtex"
+                    ? copyState.status === "success"
+                      ? (lang === "zh" ? "已复制" : "Copied")
+                      : (lang === "zh" ? "复制失败" : "Copy failed")
+                    : (lang === "zh" ? "复制 BibTeX" : "Copy BibTeX")}
                 </button>
               </div>
-              <pre className="text-xs font-mono overflow-x-auto p-3 rounded bg-black/40 text-slate-300">
+              <pre className="text-xs font-mono overflow-x-auto p-3 rounded border border-[var(--ps-border)]" style={{ background: "var(--bg-code)", color: "var(--ps-text-primary)" }}>
                 {bibtexText}
               </pre>
             </div>
@@ -255,13 +287,17 @@ export function AboutPage() {
               <div className="p-4 rounded-xl border space-y-2" style={{ background: "var(--ps-bg-base)", borderColor: "var(--ps-border)" }}>
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-[var(--ps-neon-cyan)]">APA Format</span>
-                  <button onClick={() => copyToClipboard(apaText, "apa")} 
-                          className="flex items-center gap-1 text-xs px-2.5 py-1 rounded bg-[var(--bg-surface)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] transition-colors cursor-pointer">
-                    {copiedFormat === "apa" ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copiedFormat === "apa" ? (lang === "zh" ? "已复制" : "Copied") : (lang === "zh" ? "Copy APA" : "Copy APA")}
+                  <button type="button" onClick={() => copyToClipboard(apaText, "apa")} 
+                          className="min-h-10 flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] transition-colors cursor-pointer">
+                    {copyState?.format === "apa" && copyState.status === "success" ? <RiCheckLine className="w-3.5 h-3.5 text-[var(--ps-neon-green)]" /> : <RiFileCopyLine className="w-3.5 h-3.5" />}
+                    {copyState?.format === "apa"
+                      ? copyState.status === "success"
+                        ? (lang === "zh" ? "已复制" : "Copied")
+                        : (lang === "zh" ? "复制失败" : "Copy failed")
+                      : (lang === "zh" ? "复制 APA" : "Copy APA")}
                   </button>
                 </div>
-                <p className="text-xs font-mono p-3 rounded bg-black/40 text-slate-300 leading-relaxed">
+                <p className="text-xs font-mono p-3 rounded border border-[var(--ps-border)] leading-relaxed break-words" style={{ background: "var(--bg-code)", color: "var(--ps-text-primary)" }}>
                   {apaText}
                 </p>
               </div>
@@ -269,13 +305,17 @@ export function AboutPage() {
               <div className="p-4 rounded-xl border space-y-2" style={{ background: "var(--ps-bg-base)", borderColor: "var(--ps-border)" }}>
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-[var(--ps-neon-cyan)]">IEEE Format</span>
-                  <button onClick={() => copyToClipboard(ieeeText, "ieee")} 
-                          className="flex items-center gap-1 text-xs px-2.5 py-1 rounded bg-[var(--bg-surface)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] transition-colors cursor-pointer">
-                    {copiedFormat === "ieee" ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copiedFormat === "ieee" ? (lang === "zh" ? "已复制" : "Copied") : (lang === "zh" ? "Copy IEEE" : "Copy IEEE")}
+                  <button type="button" onClick={() => copyToClipboard(ieeeText, "ieee")} 
+                          className="min-h-10 flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] transition-colors cursor-pointer">
+                    {copyState?.format === "ieee" && copyState.status === "success" ? <RiCheckLine className="w-3.5 h-3.5 text-[var(--ps-neon-green)]" /> : <RiFileCopyLine className="w-3.5 h-3.5" />}
+                    {copyState?.format === "ieee"
+                      ? copyState.status === "success"
+                        ? (lang === "zh" ? "已复制" : "Copied")
+                        : (lang === "zh" ? "复制失败" : "Copy failed")
+                      : (lang === "zh" ? "复制 IEEE" : "Copy IEEE")}
                   </button>
                 </div>
-                <p className="text-xs font-mono p-3 rounded bg-black/40 text-slate-300 leading-relaxed">
+                <p className="text-xs font-mono p-3 rounded border border-[var(--ps-border)] leading-relaxed break-words" style={{ background: "var(--bg-code)", color: "var(--ps-text-primary)" }}>
                   {ieeeText}
                 </p>
               </div>
@@ -286,7 +326,7 @@ export function AboutPage() {
         {/* Section: Ethical AI & Privacy Statement */}
         <section className="p-6 sm:p-8 rounded-2xl border space-y-4" style={{ background: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
           <div className="flex items-center gap-3">
-            <Layers className="w-6 h-6" style={{ color: "var(--ps-neon-cyan)" }} />
+            <RiStackLine className="w-6 h-6" style={{ color: "var(--ps-neon-cyan)" }} />
             <h2 className="text-xl sm:text-2xl font-bold">
               {lang === "zh" ? "隐私声明与开源伦理 Commitments" : "Privacy & Open-Source Ethics"}
             </h2>
