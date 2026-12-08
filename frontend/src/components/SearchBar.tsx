@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   RiSearch2Line,
@@ -9,9 +9,10 @@ import {
 import { fetchQuickSearch } from "../api/client";
 import { useI18n } from "../i18n/I18nContext";
 import { useRecentSearches } from "../hooks/useRecentSearches";
-import type { Skill } from "../types/skill";
+import type { SearchSuggestion } from "../types/skill";
 
 interface Props {
+  searchSuggestions?: typeof fetchQuickSearch;
   value: string;
   onChange: (value: string) => void;
 }
@@ -25,8 +26,8 @@ const HOT_KEYWORDS = [
   "typescript",
 ];
 
-export function SearchBar({ value, onChange }: Props) {
-  const { t } = useI18n();
+export function SearchBar({ value, onChange, searchSuggestions = fetchQuickSearch }: Props) {
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const {
     searches: recentSearches,
@@ -34,16 +35,20 @@ export function SearchBar({ value, onChange }: Props) {
     clearSearches,
   } = useRecentSearches();
   const [local, setLocal] = useState(value);
-  const [results, setResults] = useState<Skill[]>([]);
+  const [results, setResults] = useState<SearchSuggestion[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
   const [searching, setSearching] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const searchTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
-  const searchRevision = useRef(0);
+  const activeId = showDropdown && !searching && activeIdx >= 0 && results[activeIdx]
+    ? `${listId}-${results[activeIdx].id}` : undefined;
+
+  useEffect(() => {
+    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+  }, [activeId]);
 
   useEffect(() => {
     setLocal(value);
@@ -52,7 +57,6 @@ export function SearchBar({ value, onChange }: Props) {
   useEffect(
     () => () => {
       clearTimeout(timer.current);
-      clearTimeout(searchTimer.current);
     },
     []
   );
@@ -70,41 +74,34 @@ export function SearchBar({ value, onChange }: Props) {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const doQuickSearch = useCallback((query: string) => {
-    clearTimeout(searchTimer.current);
-    const revision = ++searchRevision.current;
-    if (!query.trim()) {
-      setResults([]);
-      setSearching(false);
-      return;
-    }
-    setSearching(true);
-    searchTimer.current = setTimeout(() => {
-      fetchQuickSearch(query, 6)
-        .then((items) => {
-          if (revision !== searchRevision.current) return;
-          setResults(items);
-          setSearching(false);
-        })
-        .catch(() => {
-          if (revision !== searchRevision.current) return;
-          setSearching(false);
-        });
+  useEffect(() => {
+    if (!showDropdown || !local.trim()) return;
+    let cancelled = false;
+    const timeout = setTimeout(async () => {
+      if (!cancelled) setSearching(true);
+      try {
+        const items = await searchSuggestions(local, 6);
+        if (!cancelled) setResults(items);
+      } catch {
+        if (!cancelled) setResults([]);
+      } finally {
+        if (!cancelled) setSearching(false);
+      }
     }, 200);
-  }, []);
+    return () => { cancelled = true; clearTimeout(timeout); };
+  }, [searchSuggestions, local, showDropdown]);
 
   const handleChange = (v: string) => {
     setLocal(v);
+    setSearching(!!v.trim());
     setActiveIdx(-1);
     setShowDropdown(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => onChange(v), 400);
-    doQuickSearch(v);
+    setResults([]);
   };
 
   const handleClear = () => {
-    clearTimeout(searchTimer.current);
-    searchRevision.current++;
     setSearching(false);
     setLocal("");
     setResults([]);
@@ -114,7 +111,13 @@ export function SearchBar({ value, onChange }: Props) {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") { setShowDropdown(false); return; }
+    if (e.key === "Escape") { setActiveIdx(-1); setShowDropdown(false); return; }
+    if (e.key === "ArrowDown" && !showDropdown) {
+      e.preventDefault();
+      setActiveIdx(-1);
+      setShowDropdown(true);
+      return;
+    }
     if (!showDropdown || results.length === 0) {
       if (e.key === "Enter") {
         setShowDropdown(false);
@@ -133,7 +136,7 @@ export function SearchBar({ value, onChange }: Props) {
         break;
       case "Enter":
         e.preventDefault();
-        if (activeIdx >= 0 && activeIdx < results.length) {
+        if (activeId) {
           navigate(`/skill/${results[activeIdx].repo_full_name}`);
           setShowDropdown(false);
           addSearch(results[activeIdx].repo_name);
@@ -153,16 +156,25 @@ export function SearchBar({ value, onChange }: Props) {
   };
 
   const handleHotKeyword = (keyword: string) => {
+    clearTimeout(timer.current);
+    setActiveIdx(-1);
     setLocal(keyword);
+    setResults([]);
+    setSearching(true);
     onChange(keyword);
-    doQuickSearch(keyword);
+
     setShowDropdown(true);
     addSearch(keyword);
     inputRef.current?.focus();
   };
 
+  const isSaved = searchSuggestions !== fetchQuickSearch;
+  const expanded = showDropdown && (!!local.trim() || !isSaved);
+
   return (
-    <div className="relative" ref={containerRef}>
+    <div className="relative" ref={containerRef} onBlur={e => {
+      if (!e.currentTarget.contains(e.relatedTarget)) { setShowDropdown(false); setActiveIdx(-1); }
+    }}>
       <RiSearch2Line
         className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 z-10"
         style={{ color: "var(--ps-text-muted)" }}
@@ -174,10 +186,10 @@ export function SearchBar({ value, onChange }: Props) {
         onChange={(e) => handleChange(e.target.value)}
         onKeyDown={handleKeyDown}
         onFocus={handleFocus}
-        placeholder={t("explore.search")}
-        aria-label="Search skills"
-            role="combobox" aria-autocomplete="list" aria-expanded={showDropdown} aria-controls={showDropdown && results.length > 0 ? listId : undefined}
-            aria-activedescendant={showDropdown && activeIdx >= 0 && results[activeIdx] ? `${listId}-${results[activeIdx].id}` : undefined}
+        placeholder={!isSaved ? t("explore.search") : (lang === "zh" ? "搜索收藏…" : "Search saved projects…")}
+        aria-label={isSaved ? t("search.saved") : t("search.skills")}
+            role="combobox" aria-autocomplete="list" aria-expanded={expanded} aria-controls={showDropdown && results.length > 0 ? listId : undefined}
+            aria-activedescendant={activeId}
         className="w-full bg-[var(--ps-bg-input)] text-[var(--ps-text-primary)] border border-[var(--ps-border)] focus:border-[var(--ps-neon-cyan)]/50 focus:ring-2 focus:ring-[var(--ps-neon-cyan)]/15 transition-all duration-200 outline-none rounded-xl text-sm"
         style={{ paddingLeft: "40px", paddingRight: "36px", height: "44px" }}
       />
@@ -187,14 +199,14 @@ export function SearchBar({ value, onChange }: Props) {
           onClick={handleClear}
           className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg cursor-pointer z-10 transition-colors text-[var(--ps-text-muted)] hover:text-[var(--ps-neon-cyan)]"
           style={{ color: "var(--ps-text-muted)" }}
-          aria-label="Clear search"
+          aria-label={t("search.clear")}
         >
           <RiCloseLine className="w-4 h-4" />
         </button>
       )}
 
       {/* Dropdown */}
-      {showDropdown && (
+      {expanded && (
         <div
           className="absolute top-full left-0 right-0 mt-2 rounded-xl border border-[var(--ps-border)] overflow-hidden z-[100]"
           style={{
@@ -293,12 +305,13 @@ export function SearchBar({ value, onChange }: Props) {
 
           {/* Results */}
           {!searching && results.length > 0 && (
-            <div id={listId} role="listbox" aria-label="Search suggestions" className="max-h-72 overflow-y-auto">
+            <div id={listId} role="listbox" aria-label={t("search.suggestions")} className="max-h-72 overflow-y-auto">
               {results.map((skill, i) => {
                 return (
                   <div
                     key={skill.id}
                     id={`${listId}-${skill.id}`} role="option" aria-selected={i === activeIdx}
+                    onMouseDown={e => e.preventDefault()}
                     onClick={() => {
                       navigate(`/skill/${skill.repo_full_name}`);
                       setShowDropdown(false);

@@ -1,3 +1,4 @@
+import { formatTokenEstimate } from "../utils/time";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -11,13 +12,16 @@ import { useCompare } from "../hooks/useCompare";
 import type { Skill } from "../types/skill";
 
 export function ComparePage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { clearCompare } = useCompare();
   const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [failed, setFailed] = useState(false);
+  const [missing, setMissing] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const idsKey = searchParams.get("ids") || "";
 
   useEffect(() => {
@@ -26,17 +30,22 @@ export function ComparePage() {
     // Async request callback owns state updates; a completed old request cannot win.
     Promise.resolve().then(async () => {
       if (cancelled) return;
+      setFailed(false);
+      setMissing(false);
       if (ids.length < 2) { setSkills([]); setLoading(false); return; }
       setLoading(true);
       try {
         const data = await fetchSkillsByIds(ids);
-        if (!cancelled) setSkills(data);
-      } catch (error) {
-        if (!cancelled) { setSkills([]); console.error(error); }
+        if (!cancelled) {
+          setSkills(data);
+          setMissing(data.length < ids.length);
+        }
+      } catch {
+        if (!cancelled) { setSkills([]); setFailed(true); }
       } finally { if (!cancelled) setLoading(false); }
     });
     return () => { cancelled = true; };
-  }, [idsKey]);
+  }, [idsKey, attempt]);
 
   if (loading) {
     return (
@@ -55,7 +64,11 @@ export function ComparePage() {
       <div className="min-h-screen flex flex-col">
         <SiteHeader breadcrumb={[{ label: t("compare.title") }]} />
         <div className="flex-1 text-center py-28 px-4">
-          <p className="text-sm sm:text-base text-[var(--ps-text-secondary)] mb-5">{t("compare.needMore")}</p>
+          <p className="text-sm sm:text-base text-[var(--ps-text-secondary)] mb-5">{failed
+            ? (lang === "zh" ? "无法加载对比数据，请重试。" : "Could not load the comparison. Try again.")
+            : missing ? (lang === "zh" ? "部分项目已下架，请重新选择。" : "Some projects are no longer listed. Choose another project.")
+            : t("compare.needMore")}</p>
+          {failed && <button className="ps-btn mr-2" onClick={() => setAttempt(n => n + 1)}>{lang === "zh" ? "重试" : "Try again"}</button>}
           <Link to="/?tab=explore" className="ps-btn ps-btn-primary text-sm">
             {t("compare.backToExplore")}
           </Link>
@@ -73,8 +86,8 @@ export function ComparePage() {
     { key: "commits", label: t("detail.commits"), render: (s: Skill) => s.total_commits.toLocaleString() },
     { key: "followers", label: t("detail.followers"), render: (s: Skill) => s.author_followers.toLocaleString() },
     { key: "category", label: t("table.category"), render: (s: Skill) => s.category },
-    { key: "language", label: "Language", render: (s: Skill) => s.language || "-" },
-    { key: "tokens", label: t("detail.tokens"), render: (s: Skill) => s.estimated_tokens > 0 ? `~${(s.estimated_tokens / 1000).toFixed(0)}k` : "-" },
+    { key: "language", label: lang === "zh" ? "语言" : "Language", render: (s: Skill) => s.language || "-" },
+    { key: "tokens", label: t("detail.tokens"), render: (s: Skill) => formatTokenEstimate(s.estimated_tokens) },
     { key: "quality", label: t("detail.qualityAnalysis"), render: (s: Skill) => ((s.quality_score || 0)).toFixed(0) },
     { key: "completeness", label: t("detail.completeness"), render: (s: Skill) => ((s.quality_completeness || 0) * 100).toFixed(0) + "%" },
     { key: "clarity", label: t("detail.clarity"), render: (s: Skill) => ((s.quality_clarity || 0) * 100).toFixed(0) + "%" },
@@ -83,7 +96,7 @@ export function ComparePage() {
 
   // Find best value per row
   function getBestIdx(key: string): number {
-    const numKeys = ["score", "stars", "forks", "commits", "followers", "quality", "completeness", "clarity", "agent", "tokens"];
+    const numKeys = ["score", "stars", "forks", "commits", "followers", "quality", "completeness", "clarity", "agent"];
     if (!numKeys.includes(key)) return -1;
     const vals = skills.map((s) => {
       switch (key) {
@@ -96,7 +109,6 @@ export function ComparePage() {
         case "completeness": return s.quality_completeness || 0;
         case "clarity": return s.quality_clarity || 0;
         case "agent": return s.quality_agent_readiness || 0;
-        case "tokens": return s.estimated_tokens;
         default: return 0;
       }
     });
@@ -165,6 +177,7 @@ export function ComparePage() {
           </div>
         </div>
 
+        {missing && <p role="status" className="mb-3 text-sm text-[var(--ps-text-secondary)]">{lang === "zh" ? "部分项目已下架，以下为仍可比较的项目。" : "Some projects are no longer listed. Showing the available projects."}</p>}
         {/* Comparison Table */}
         <div className="bg-[var(--ps-bg-card)] rounded-[var(--ps-radius-card)] border border-[var(--ps-border)] overflow-x-auto mb-6">
           <table className="w-full min-w-[520px] text-sm">

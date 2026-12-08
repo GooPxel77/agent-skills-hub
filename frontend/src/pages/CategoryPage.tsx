@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { fetchSkills } from "../api/client";
 import { SkillCard } from "../components/SkillCard";
@@ -29,10 +29,18 @@ export function CategoryPage() {
   const [data, setData] = useState<PaginatedSkills | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [pageState, setPageState] = useState<{ slug: string | undefined; page: number }>({ slug, page: 1 });
+  const [searchParams, setSearchParams] = useSearchParams();
   const [retryCount, setRetryCount] = useState(0);
-  const page = pageState.slug === slug ? pageState.page : 1;
-  const setPage = useCallback((nextPage: number) => setPageState({ slug, page: nextPage }), [slug]);
+  const rawPage = Number(searchParams.get("page"));
+  const page = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+  const setPage = useCallback((nextPage: number, replace = false) => {
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      if (nextPage <= 1) next.delete("page");
+      else next.set("page", String(nextPage));
+      return next;
+    }, { replace });
+  }, [setSearchParams]);
 
   const catLabel = CATEGORY_LABELS[slug || ""] || slug || "AI Tool";
 
@@ -52,7 +60,11 @@ export function CategoryPage() {
           page,
           page_size: 30,
         });
-        if (!cancelled) setData(res);
+        if (!cancelled) {
+          const validPage = Math.min(page, Math.max(1, res.total_pages));
+          if (validPage !== page) setPage(validPage, true);
+          setData(res);
+        }
       } catch (err: unknown) {
         if (!cancelled) {
           setData(null);
@@ -63,7 +75,7 @@ export function CategoryPage() {
       }
     });
     return () => { cancelled = true; };
-  }, [slug, page, retryCount]);
+  }, [slug, page, retryCount, setPage]);
 
   const handleShowDetail = useCallback(
     (skill: Skill) => {

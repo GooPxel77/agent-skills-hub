@@ -77,5 +77,52 @@ try {
     for (const slot of slots) { assert.equal(slot.click.weight, 0); assert.equal(slot.shock.weight, 0); }
     assert.equal(catalog.skins['skill-lab'].slots.whetstone.antic.action, config.siteAntic.id);
   });
+  check('An hour in the background does not exhaust drives or trigger immediate sleep', () => {
+    const pet = new MascotEngine(null, 0);
+    const initial = pet.snapshot().drives;
+    pet.tick(100, [{ type: 'document_hidden', value: true }], false);
+    pet.tick(3600100, [{ type: 'document_hidden', value: false }], false);
+    pet.tick(3600200, [], false);
+    assert.equal(pet.snapshot().mode, 'rest');
+    assert.deepEqual(pet.snapshot().drives, initial);
+    pet.tick(3601100, [], false);
+    assert.ok(pet.snapshot().drives.energy < initial.energy);
+  });
+  check('Entering a guard drops pending taps and releases hover for the next interaction', () => {
+    const pet = new MascotEngine(null, 0);
+    pet.tick(0, [{ type: 'hover', anchorX: 78 }, tap(0)], false);
+    const affection = pet.snapshot().drives.affection;
+    pet.tick(400, [{ type: 'busy', value: true }], false);
+    pet.tick(450, [{ type: 'hover_leave' }], false);
+    pet.tick(500, [{ type: 'busy', value: false }], false);
+    assert.equal(pet.snapshot().drives.affection, affection);
+    assert.equal(pet.snapshot().mode, 'rest');
+    pet.tick(600, [{ type: 'hover', anchorX: 78 }], false);
+    assert.equal(pet.snapshot().behavior, 'hover_wiggle');
+  });
+  check('Enabling reduced motion clears travel and preserves shy recovery', () => {
+    const pet = new MascotEngine(null, 0, () => .8);
+    pet.tick(5000, [], false);
+    assert.equal(pet.snapshot().behavior, 'wander_slide');
+    pet.tick(5100, [], true);
+    assert.equal(pet.snapshot().behavior, null);
+    pet.tick(5200, [tap(5150), tap(5170), tap(5190)], true);
+    assert.equal(pet.snapshot().mode, 'shy');
+    pet.tick(6300, [], true);
+    pet.tick(6400, [], true);
+    assert.equal(pet.snapshot().mode, 'shy_wait');
+    pet.tick(8900, [], true);
+    assert.equal(pet.snapshot().mode, 'rest');
+  });
+  check('Drive-only heartbeats keep working without requesting a React render', () => {
+    const pet = new MascotEngine(null, 0);
+    pet.consumeChanged();
+    const energy = pet.snapshot().drives.energy;
+    pet.tick(1000, [], false);
+    assert.ok(pet.snapshot().drives.energy < energy);
+    assert.equal(pet.consumeChanged(), false);
+    pet.tick(1100, [{ type: 'hover', anchorX: 78 }], false);
+    assert.equal(pet.consumeChanged(), true);
+  });
   console.log(passed + ' mascot checks passed.');
 } finally { fs.rmSync(temp, { recursive: true, force: true }); }

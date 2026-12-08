@@ -1,4 +1,4 @@
-import type { Skill, SkillDetail, SkillsQueryParams, PaginatedSkills } from '../types/skill';
+import type { Skill, SearchSuggestion, SkillDetail, SkillsQueryParams, PaginatedSkills } from '../types/skill';
 
 const resources = new Map<string, Promise<unknown>>();
 let decodedCatalog: Promise<Skill[]> | null = null;
@@ -26,6 +26,34 @@ export async function staticByIds(ids: number[]): Promise<Skill[]> {
   const valid = [...new Set(ids)].filter(id => Number.isSafeInteger(id) && id>0).slice(0,50);
   const lookup = await readPublished<Record<string,string>>('ids.json');
   return Promise.all(valid.filter(id => lookup[id]).map(id => staticDetail(lookup[id])));
+}
+
+type SuggestionRow = [number, string, string, string, string, string, number, string];
+
+export async function staticSuggestions(query: string, limit: number): Promise<SearchSuggestion[]> {
+  const words = query.trim().toLowerCase().slice(0, 100).split(/\s+/);
+  const pageSize = Math.max(1, Math.min(50, limit));
+  const fromCatalog = async () => (await staticSkills({
+    page: 1, page_size: pageSize, sort_by: "score", sort_order: "desc", search: query,
+  })).items;
+  if (decodedCatalog) return fromCatalog();
+  const matches: SearchSuggestion[] = [];
+  try {
+    for (const file of ["suggestions.json", "suggestions-rest.json"]) {
+      const rows = await readPublished<SuggestionRow[]>(file);
+      for (const [id, repo_full_name, repo_name, author_name, description, author_avatar_url, stars, topics] of rows) {
+        const searchable = `${repo_name} ${author_name} ${description} ${topics}`.toLowerCase();
+        if (words.every(word => searchable.includes(word))) {
+          matches.push({ id, repo_full_name, repo_name, author_name, description, author_avatar_url, stars });
+          if (matches.length === pageSize) return matches;
+        }
+      }
+    }
+  } catch {
+    // Older published snapshots contain only the full catalog.
+    return fromCatalog();
+  }
+  return matches;
 }
 
 export async function staticSkills(params: SkillsQueryParams): Promise<PaginatedSkills> {

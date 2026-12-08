@@ -1,4 +1,5 @@
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { setMascotEnabled, useMascotEnabled } from "../mascot/preference";
+import { Link } from "react-router-dom";
 import {
   RiSearch2Line,
   RiHeartLine,
@@ -10,37 +11,8 @@ import { BrandLogo } from "./icons/BrandLogo";
 import { useI18n } from "../i18n/I18nContext";
 
 export function SiteFooter() {
+  const mascotEnabled = useMascotEnabled();
   const { t, lang } = useI18n();
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const navigateToSection = (id: string) => {
-    const isHome = location.pathname === "/" || location.pathname === "";
-    const isOverview =
-      !new URLSearchParams(location.search).get("tab") ||
-      new URLSearchParams(location.search).get("tab") === "overview";
-
-    if (isHome && isOverview) {
-      const el = document.getElementById(id);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-        el.classList.add("animate-glow-pulse");
-        setTimeout(() => el.classList.remove("animate-glow-pulse"), 2000);
-        return;
-      }
-    }
-
-    navigate("/");
-    setTimeout(() => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-        el.classList.add("animate-glow-pulse");
-        setTimeout(() => el.classList.remove("animate-glow-pulse"), 2000);
-      }
-    }, 300);
-  };
-
   return (
     <footer
       className="mt-12"
@@ -88,8 +60,8 @@ export function SiteFooter() {
                 { id: "add-skill", zh: "添加技能", en: "Add a Skill" },
               ].map((sec) => (
                 <li key={sec.id}>
-                  <button
-                    onClick={() => navigateToSection(sec.id)}
+                  <Link
+                    to={`/#${sec.id}`}
                     className="text-sm transition-colors cursor-pointer"
                     style={{ color: "var(--ps-text-secondary)" }}
                     onMouseEnter={(e) =>
@@ -100,7 +72,7 @@ export function SiteFooter() {
                     }
                   >
                     {lang === "zh" ? sec.zh : sec.en}
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -244,6 +216,10 @@ export function SiteFooter() {
           © {new Date().getFullYear()} Agent Skills Hub · Maintained by{" "}
           postsoma-2050
         </span>
+        <label className="hidden md:inline-flex min-h-11 items-center gap-2 cursor-pointer">
+          <input type="checkbox" checked={mascotEnabled} onChange={e => setMascotEnabled(e.target.checked)} />
+          {lang === "zh" ? "显示桌宠" : "Show desktop mascot"}
+        </label>
         <span className="flex items-center gap-1.5">
           <span
             className="w-1.5 h-1.5 rounded-full animate-pulse"

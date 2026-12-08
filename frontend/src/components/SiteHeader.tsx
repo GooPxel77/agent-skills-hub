@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { OverviewNav } from "./OverviewNav";
 import { Link } from "react-router-dom";
 import {
   RiDashboardLine,
@@ -22,27 +22,6 @@ interface Props {
 
 export function SiteHeader({ showTabs, tab, onTabChange, breadcrumb }: Props) {
   const { t, lang } = useI18n();
-  const subNavRef = useRef<HTMLDivElement>(null);
-  const [navScroll, setNavScroll] = useState({ left: false, right: false });
-  const prefersReducedMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-  // Sub-nav scroll indicator
-  useEffect(() => {
-    const el = subNavRef.current;
-    if (!el) return;
-    const check = () => {
-      setNavScroll({
-        left: el.scrollLeft > 4,
-        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
-      });
-    };
-    check();
-    el.addEventListener("scroll", check, { passive: true });
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    return () => { el.removeEventListener("scroll", check); ro.disconnect(); };
-  }, [tab]);
-
   return (
     <header className="sticky top-0 z-30 backdrop-blur-xl" style={{ background: 'color-mix(in srgb, var(--bg-surface) 90%, transparent)', borderBottom: '1px solid var(--border-subtle)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2">
@@ -122,43 +101,7 @@ export function SiteHeader({ showTabs, tab, onTabChange, breadcrumb }: Props) {
               </button>
             </div>
             {/* Section quick navigation (overview tab only) */}
-            {tab === "overview" && (
-              <div className="relative">
-                {navScroll.left && (
-                  <div className="absolute left-0 top-0 bottom-0 w-8 z-10 pointer-events-none" style={{ background: 'linear-gradient(to right, var(--ps-bg-base), transparent)' }} />
-                )}
-                <div ref={subNavRef} className="flex items-center gap-1.5 py-2 overflow-x-auto scrollbar-hide">
-                  {[
-                    { id: "new-this-week", label: lang === "zh" ? "本周最新" : "New" },
-                    { id: "picks", label: lang === "zh" ? "精选推荐" : "Picks" },
-                    { id: "categories", label: lang === "zh" ? "协议分类" : "Categories" },
-                    { id: "scenarios", label: lang === "zh" ? "工作流" : "Workflows" },
-                    { id: "add-skill", label: lang === "zh" ? "添加技能" : "Add Skill" },
-                  ].map((sec) => (
-                    <button
-                      type="button"
-                      key={sec.id}
-                      onClick={() => {
-                        const el = document.getElementById(sec.id);
-                        if (el) {
-                          el.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
-                          if (!prefersReducedMotion) {
-                            el.classList.add("animate-glow-pulse");
-                            setTimeout(() => el.classList.remove("animate-glow-pulse"), 1800);
-                          }
-                        }
-                      }}
-                      className="px-2.5 py-1 text-xs rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer text-[var(--ps-text-secondary)] hover:text-[var(--ps-neon-cyan)] hover:bg-[var(--hover-surface)]"
-                    >
-                      {sec.label}
-                    </button>
-                  ))}
-                </div>
-                {navScroll.right && (
-                  <div className="absolute right-0 top-0 bottom-0 w-8 z-10 pointer-events-none" style={{ background: 'linear-gradient(to left, var(--ps-bg-base), transparent)' }} />
-                )}
-              </div>
-            )}
+            {tab === "overview" && <div className="hidden sm:block"><OverviewNav /></div>}
           </div>
         ) : breadcrumb && breadcrumb.length > 0 ? (
           <div className="flex items-center gap-2 text-sm -mb-2 pb-2" style={{ borderBottom: '1px solid var(--ps-border)' }}>

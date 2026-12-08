@@ -9,6 +9,7 @@ import type { MasterData } from "../../types/skill";
 
 interface Props {
   token: string;
+  initialMasters?: MasterData[];
 }
 
 interface EditFormState {
@@ -26,9 +27,9 @@ function errMsg(err: unknown): string {
   return err instanceof Error ? err.message : "Operation failed";
 }
 
-export function MastersPage({ token }: Props) {
-  const [masters, setMasters] = useState<MasterData[]>([]);
-  const [loading, setLoading] = useState(true);
+export function MastersPage({ token, initialMasters }: Props) {
+  const [masters, setMasters] = useState<MasterData[]>(initialMasters ?? []);
+  const [loading, setLoading] = useState(!initialMasters);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ github: "", name: "", x_handle: "", bio: "", tags: "", github_aliases: "" });
@@ -42,6 +43,7 @@ export function MastersPage({ token }: Props) {
   const load = useCallback(() => setReloadTick((n) => n + 1), []);
 
   useEffect(() => {
+    if (reloadTick === 0 && initialMasters) return;
     let cancelled = false;
     Promise.resolve().then(() => {
       if (cancelled) return;
@@ -52,7 +54,7 @@ export function MastersPage({ token }: Props) {
         .finally(() => { if (!cancelled) setLoading(false); });
     });
     return () => { cancelled = true; };
-  }, [token, reloadTick]);
+  }, [token, reloadTick, initialMasters]);
 
   const handleCreate = async () => {
     if (!form.github || !form.name) return;

@@ -46,6 +46,8 @@ export interface Skill {
   estimated_tokens: number;
 }
 
+export type SearchSuggestion = Pick<Skill, "id" | "repo_full_name" | "repo_name" | "author_name" | "description" | "author_avatar_url" | "stars">;
+
 export interface SkillCompositionItem {
   skill_id: number;
   skill_name: string;

@@ -15,7 +15,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from "fs";
 import { join } from "path";
 
-import { readSnapshot, buildLanding, enrichMasters, SKILL_FIELDS } from './lib/catalog.mjs';
+import { writeSuggestionIndex, readSnapshot, buildLanding, enrichMasters, SKILL_FIELDS } from './lib/catalog.mjs';
 const SITE = "https://205055.xyz";
 
 const CATEGORY_LABELS = {
@@ -620,6 +620,7 @@ async function main() {
   mkdirSync(join(distDir, 'data'), { recursive: true });
   writeFileSync(join(distDir, 'data/landing.json'), JSON.stringify(buildLanding(skills, snapshot.generated_at)));
   writeFileSync(join(distDir, 'data/catalog.json'), JSON.stringify({columns:SKILL_FIELDS,rows:skills.map(s => SKILL_FIELDS.map(k => s[k] ?? null))}));
+  writeSuggestionIndex(skills, join(distDir, "data"));
   writeFileSync(join(distDir, 'data/ids.json'), JSON.stringify(Object.fromEntries(skills.map(s => [s.id,s.repo_full_name]))));
   writeFileSync(join(distDir, 'data/masters.json'), JSON.stringify(enrichMasters(snapshot.masters,skills)));
   writeFileSync(join(distDir, 'data/org-builders.json'), JSON.stringify(snapshot.orgs ?? []));

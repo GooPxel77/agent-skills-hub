@@ -1,3 +1,5 @@
+import { useI18n } from "../i18n/I18nContext";
+
 interface Props {
   page: number;
   totalPages: number;
@@ -5,6 +7,7 @@ interface Props {
 }
 
 export function Pagination({ page, totalPages, onPageChange }: Props) {
+  const { t } = useI18n();
   if (totalPages <= 1) return null;
 
   const pages: (number | "...")[] = [];
@@ -28,7 +31,7 @@ export function Pagination({ page, totalPages, onPageChange }: Props) {
         className="ps-btn text-sm"
         style={{ padding: '6px 12px', opacity: page <= 1 ? 0.4 : 1 }}
       >
-        Prev
+        {t("pagination.prev")}
       </button>
       {pages.map((p, i) =>
         p === "..." ? (
@@ -56,7 +59,7 @@ export function Pagination({ page, totalPages, onPageChange }: Props) {
         className="ps-btn text-sm"
         style={{ padding: '6px 12px', opacity: page >= totalPages ? 0.4 : 1 }}
       >
-        Next
+        {t("pagination.next")}
       </button>
     </div>
   );

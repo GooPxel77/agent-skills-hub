@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { adminFetchMasters } from "../../api/client";
+import type { MasterData } from "../../types/skill";
 import { Link } from "react-router-dom";
 import { MastersPage } from "./MastersPage";
 import { MasterApplicationsPage } from "./MasterApplicationsPage";
@@ -19,47 +21,67 @@ const TABS: { key: AdminTab; label: string }[] = [
 ];
 
 export function AdminLayout() {
-  const [token, setToken] = useState(() => localStorage.getItem("admin_token") || "");
-  const [tokenInput, setTokenInput] = useState(token);
+  const [candidate, setCandidate] = useState(() => localStorage.getItem("admin_token") || "");
+  const [tokenInput, setTokenInput] = useState(candidate);
+  const [token, setToken] = useState("");
+  const [initialMasters, setInitialMasters] = useState<MasterData[]>();
   const [tab, setTab] = useState<AdminTab>("masters");
-  const [authenticated, setAuthenticated] = useState(!!token);
+  const [error, setError] = useState("");
 
-  const handleLogin = () => {
-    if (tokenInput.trim()) {
-      setToken(tokenInput.trim());
-      localStorage.setItem("admin_token", tokenInput.trim());
-      setAuthenticated(true);
-    }
-  };
+  useEffect(() => {
+    if (!candidate) return;
+    let cancelled = false;
+    adminFetchMasters(candidate).then(masters => {
+      if (cancelled) return;
+      localStorage.setItem("admin_token", candidate);
+      setInitialMasters(masters);
+      setToken(candidate);
+    }).catch((err: unknown) => {
+      if (cancelled) return;
+      const invalid = /unauthorized|invalid admin token|API error (401|403)/i.test(String(err));
+      setError(invalid ? "Invalid admin token. Check it and try again." : "Could not verify your token. Check the connection and try again.");
+      if (invalid) localStorage.removeItem("admin_token");
+    }).finally(() => { if (!cancelled) setCandidate(""); });
+    return () => { cancelled = true; };
+  }, [candidate]);
 
   const handleLogout = () => {
     setToken("");
     setTokenInput("");
+    setInitialMasters(undefined);
+    setTab("masters");
     localStorage.removeItem("admin_token");
-    setAuthenticated(false);
   };
 
-  if (!authenticated) {
+  if (!token) {
     return (
       <div className="min-h-screen flex items-center justify-center px-4" style={{ background: "var(--ps-bg-base)" }}>
-        <div className="p-8 rounded-2xl shadow-lg border w-full max-w-md" style={{ background: "var(--ps-bg-surface)", borderColor: "var(--ps-border)" }}>
+        <form onSubmit={e => {
+          e.preventDefault();
+          if (candidate) return;
+          const value = tokenInput.trim();
+          setError(value ? "" : "Enter your admin token.");
+          setCandidate(value);
+        }} className="p-8 rounded-2xl shadow-lg border w-full max-w-md" style={{ background: "var(--ps-bg-surface)", borderColor: "var(--ps-border)" }}>
           <h1 className="text-xl font-bold mb-1" style={{ color: "var(--ps-text-primary)" }}>Admin Login</h1>
           <p className="text-sm mb-6" style={{ color: "var(--ps-text-secondary)" }}>Enter your admin token to continue</p>
           <input
             type="password"
             value={tokenInput}
-            onChange={(e) => setTokenInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleLogin()}
+            onChange={(e) => { setTokenInput(e.target.value); setError(""); }}
+            disabled={!!candidate}
+            aria-describedby={error ? "admin-login-error" : undefined}
             aria-label="Admin token"
             placeholder="Admin token..."
             className="ps-input"
           />
+          {error && <p id="admin-login-error" role="alert" className="mt-2 text-sm text-[var(--ps-neon-pink)]">{error}</p>}
           <button
-            type="button"
-            onClick={handleLogin}
+            type="submit"
+            disabled={!!candidate}
             className="ps-btn ps-btn-primary w-full mt-4 text-sm"
           >
-            Login
+            {candidate ? "Verifying…" : "Login"}
           </button>
           <Link
             to="/"
@@ -68,7 +90,7 @@ export function AdminLayout() {
           >
             Back to Home
           </Link>
-        </div>
+        </form>
       </div>
     );
   }
@@ -98,7 +120,7 @@ export function AdminLayout() {
             <button
               type="button"
               key={t.key}
-              onClick={() => setTab(t.key)}
+              onClick={() => { if (tab !== t.key) setInitialMasters(undefined); setTab(t.key); }}
               className="min-h-11 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               style={{
                 borderBottomColor: tab === t.key ? "var(--ps-neon-cyan)" : "transparent",
@@ -113,7 +135,7 @@ export function AdminLayout() {
 
       {/* Content */}
       <main className="max-w-7xl mx-auto px-4 py-6">
-        {tab === "masters" && <MastersPage token={token} />}
+        {tab === "masters" && <MastersPage token={token} initialMasters={initialMasters} />}
         {tab === "applications" && <MasterApplicationsPage token={token} />}
         {tab === "skills" && <SkillsPage token={token} />}
         {tab === "repos" && <ExtraReposPage token={token} />}

@@ -161,9 +161,9 @@
   --text-muted:       #5b6b82;
 
   /* Accents */
-  --accent-cyan:      #0284c7;
+  --accent-cyan:      #03689d;
   --accent-violet:    #4f46e5;
-  --accent-green:     #16a34a;
+  --accent-green:     #13783b;
   --accent-amber:     #d97706;
   --accent-pink:      #be123c;
 
@@ -196,7 +196,7 @@
   --ps-shadow-glow:   0 0 10px rgba(2, 132, 199, 0.08);
   --ps-shadow-card:   var(--shadow-soft);
   --ps-shadow-btn:    0 2px 8px rgba(15, 23, 42, 0.12);
-  --ps-gradient-neon: linear-gradient(135deg, #0284c7, #4f46e5);
+  --ps-gradient-neon: linear-gradient(135deg, #03689d, #4f46e5);
 }
 
 

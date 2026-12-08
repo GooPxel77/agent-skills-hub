@@ -70,10 +70,10 @@ export function NewThisWeek() {
                 <Link to={`/skill/${skill.repo_full_name}`} className="font-semibold text-sm text-[var(--ps-text-primary)] hover:text-[var(--ps-neon-cyan)] after:absolute after:inset-0">{skill.repo_name}</Link>
                 <span className="ml-2 text-xs text-[var(--ps-text-secondary)]">{skill.author_name}</span>
                 <p className="text-sm text-[var(--ps-text-secondary)] truncate mt-1">{skill.description || "—"}</p>
-                <p className="mt-1 text-xs text-[var(--ps-text-secondary)] sm:hidden">{dateLabel} {timeAgo(date)}</p>
+                <p className="mt-1 text-xs text-[var(--ps-text-secondary)] sm:hidden">{dateLabel} {timeAgo(date, lang)}</p>
               </div>
               <span className="flex items-center gap-1 text-sm tabular-nums text-[var(--ps-text-secondary)] shrink-0" aria-label={`${formatStars(skill.stars)} stars`}><RiStarFill className="w-4 h-4 text-[var(--ps-neon-amber)]" />{formatStars(skill.stars)}</span>
-              <span className="hidden sm:block w-32 text-right text-xs text-[var(--ps-text-secondary)] shrink-0">{dateLabel} {timeAgo(date)}</span>
+              <span className="hidden sm:block w-32 text-right text-xs text-[var(--ps-text-secondary)] shrink-0">{dateLabel} {timeAgo(date, lang)}</span>
             </li>;
           })}
         </ol>}

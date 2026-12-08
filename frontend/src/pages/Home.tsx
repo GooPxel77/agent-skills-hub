@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { OverviewNav } from "../components/OverviewNav";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { fetchSkills, fetchSkillsByIds } from "../api/client";
 import { HeroSection } from "../components/HeroSection";
@@ -28,11 +29,36 @@ import { useLandingData } from "../hooks/useLandingData";
 import { useFavorites } from "../hooks/useFavorites";
 import type { PaginatedSkills, Skill } from "../types/skill";
 
+function matchesFavorite(skill: Skill, query: string) {
+  return [skill.repo_full_name, skill.description, skill.author_name, skill.topics]
+    .some(value => value?.toLowerCase().includes(query));
+}
+
 export function Home() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const { params, tab, setTab, updateParams, setPage } = useUrlParams();
   const { data: landingData } = useLandingData();
+  const { hash, key: navigationKey } = useLocation();
+  useEffect(() => {
+    if (tab !== "overview" || !hash) return;
+    const section = document.getElementById(hash.slice(1));
+    const main = section?.closest("main");
+    if (!main || !section) return;
+    // Keep a direct jump aligned while the lazy sections above it acquire their height.
+    const align = () => section.scrollIntoView({ behavior: "instant", block: "start" });
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(main);
+    const release = () => observer.disconnect();
+    const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    for (const event of events) window.addEventListener(event, release, { passive: true });
+    return () => {
+      release();
+      for (const event of events) window.removeEventListener(event, release);
+    };
+  }, [tab, hash, navigationKey]);
+
   const stats = landingData?.stats ?? null;
   const categories = stats?.categories ?? [];
   const [view, setView] = useState<"card" | "table">("card");
@@ -69,7 +95,7 @@ export function Home() {
 
   // Favorites tab data
   const { favorites } = useFavorites();
-  const [favData, setFavData] = useState<Skill[]>([]);
+  const [savedSkills, setSavedSkills] = useState<Skill[]>([]);
   const [favLoading, setFavLoading] = useState(false);
   const [favError, setFavError] = useState<string | null>(null);
 
@@ -80,7 +106,7 @@ export function Home() {
     Promise.resolve().then(() => {
       if (cancelled) return;
       if (favorites.length === 0) {
-        setFavData([]);
+        setSavedSkills([]);
         setFavError(null);
         setFavLoading(false);
         return;
@@ -89,30 +115,7 @@ export function Home() {
       setFavError(null);
       fetchSkillsByIds(favorites)
         .then((result) => {
-          if (!cancelled) {
-            // Client-side sorting and search
-            let sorted = [...result];
-            if (params.search) {
-              const q = params.search.toLowerCase();
-              sorted = sorted.filter(s =>
-                s.repo_name.toLowerCase().includes(q) ||
-                (s.description || "").toLowerCase().includes(q) ||
-                s.author_name.toLowerCase().includes(q)
-              );
-            }
-            if (params.sort_by === "stars") {
-              sorted.sort((a, b) => params.sort_order === "asc" ? a.stars - b.stars : b.stars - a.stars);
-            } else if (params.sort_by === "score") {
-              sorted.sort((a, b) => params.sort_order === "asc" ? a.score - b.score : b.score - a.score);
-            } else if (params.sort_by === "last_commit_at") {
-              sorted.sort((a, b) => {
-                const timeA = a.last_commit_at ? new Date(a.last_commit_at).getTime() : 0;
-                const timeB = b.last_commit_at ? new Date(b.last_commit_at).getTime() : 0;
-                return params.sort_order === "asc" ? timeA - timeB : timeB - timeA;
-              });
-            }
-            setFavData(sorted);
-          }
+          if (!cancelled) setSavedSkills(result);
         })
         .catch((err) => {
           if (!cancelled) setFavError(err instanceof Error ? err.message : "Failed to load favorites");
@@ -122,7 +125,25 @@ export function Home() {
         });
     });
     return () => { cancelled = true; };
-  }, [favorites, tab, params.search, params.sort_by, params.sort_order]);
+  }, [favorites, tab]);
+
+  const favData = useMemo(() => {
+    const query = (params.search ?? "").trim().toLowerCase();
+    const filtered = savedSkills.filter(skill => matchesFavorite(skill, query));
+    const key = params.sort_by;
+    return filtered.sort((a, b) => {
+      const left = a[key], right = b[key];
+      if (left == null) return right == null ? a.id - b.id : 1;
+      if (right == null) return -1;
+      const order = typeof left === "number" && typeof right === "number"
+        ? left - right : String(left).localeCompare(String(right));
+      return (params.sort_order === "asc" ? order : -order) || a.id - b.id;
+    });
+  }, [savedSkills, params.search, params.sort_by, params.sort_order]);
+
+  const searchFavorites = useCallback(async (query: string, limit = 6) =>
+    savedSkills.filter(skill => matchesFavorite(skill, query.trim().toLowerCase())).slice(0, limit),
+  [savedSkills]);
 
   // Skill detail panel (for overview sections)
   const [detailSkill, setDetailSkill] = useState<Skill | null>(null);
@@ -174,13 +195,13 @@ export function Home() {
         {/* Overview Tab */}
         {tab === "overview" && (
           <div className="animate-fade-in-up">
+            <div className="sm:hidden mb-3"><OverviewNav compact /></div>
             {/* Hero: headline + search + trending tags + key stats */}
             {landingData?.generated_at && <p className="mb-2 text-xs text-[var(--ps-text-secondary)]">{lang === "zh" ? "数据快照发布时间：" : "Snapshot published: "}<time dateTime={landingData.generated_at}>{new Date(landingData.generated_at).toLocaleString(lang === "zh" ? "zh-CN" : "en-US", { timeZoneName: "short" })}</time></p>}
             <HeroSection
               stats={landingData?.stats ?? stats}
               onSearch={(query) => {
-                updateParams({ search: query });
-                setTab("explore");
+                updateParams({ search: query.trim() });
               }}
             />
             <div id="new-this-week" className="scroll-mt-44 mt-6">
@@ -310,7 +331,7 @@ export function Home() {
                     {view === "card" ? (
                       <div className="grid grid-cols-1 min-[680px]:grid-cols-2 xl:grid-cols-3 gap-4 stagger-children">
                         {data.items.map((skill) => (
-                          <SkillCard key={skill.id} skill={skill} onSelect={handleOpenRepo} onShowDetail={handleShowDetail} />
+                          <SkillCard key={skill.id} skill={skill} sortBy={params.sort_by} onSelect={handleOpenRepo} onShowDetail={handleShowDetail} />
                         ))}
                       </div>
                     ) : (
@@ -345,6 +366,7 @@ export function Home() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
               <div className="w-full sm:flex-1 sm:max-w-xl">
                 <SearchBar
+                  searchSuggestions={searchFavorites}
                   value={params.search || ""}
                   onChange={(search) => updateParams({ search })}
                 />
@@ -368,19 +390,19 @@ export function Home() {
               )}
               {favLoading && <SkeletonCards count={3} />}
 
-              {!favLoading && favData.length > 0 && (
+              {!favLoading && !favError && favData.length > 0 && (
                 <>
                   <div className="text-sm text-[var(--ps-text-muted)] mb-3 flex items-center gap-2">
                     <span>
                       {lang === "zh"
-                        ? `已收藏 ${favData.length} ${t("explore.skills")}`
-                        : `${favData.length} ${t("explore.skills")} in Favorites`}
+                        ? `显示 ${favData.length} / ${favorites.length} 已收藏 ${t("explore.skills")}`
+                        : `${favData.length} of ${favorites.length} saved projects`}
                     </span>
                   </div>
                   {view === "card" ? (
                     <div className="grid grid-cols-1 min-[680px]:grid-cols-2 xl:grid-cols-3 gap-4 stagger-children">
                       {favData.map((skill) => (
-                        <SkillCard key={skill.id} skill={skill} onSelect={handleOpenRepo} onShowDetail={handleShowDetail} />
+                        <SkillCard key={skill.id} skill={skill} sortBy={params.sort_by} onSelect={handleOpenRepo} onShowDetail={handleShowDetail} />
                       ))}
                     </div>
                   ) : (
@@ -389,6 +411,12 @@ export function Home() {
                 </>
               )}
 
+              {!favLoading && !favError && favorites.length > 0 && favData.length === 0 && (
+                <div className="text-center py-12" role="status">
+                  <p>{params.search ? t("explore.noResults") : (lang === "zh" ? "这些收藏暂时不可用。" : "These saved projects are unavailable.")}</p>
+                  {params.search && <button className="ps-btn mt-3" onClick={() => updateParams({ search: "" })}>{t("search.clear")}</button>}
+                </div>
+              )}
               {!favLoading && favorites.length === 0 && (
                 <div className="text-center py-20 px-4 bg-[var(--ps-bg-card)] rounded-xl border border-[var(--ps-border)] shadow-sm">
                   <div className="w-16 h-16 rounded-full bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)] flex items-center justify-center mx-auto mb-4">

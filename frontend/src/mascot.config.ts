@@ -1,7 +1,9 @@
 /** Skill Lab mascot: canonical PostSoma core with the prepared skill-lab skin. */
+export const mascotStorageKey = "postsoma-skill-lab-mascot-v1";
+
 export const mascotConfig = {
   version: "1.0.0-skill-lab",
-  storageKey: "postsoma-skill-lab-mascot-v1",
+  storageKey: mascotStorageKey,
   core: {
     light: "/mascot/optimized/plate_light.webp",
     dark: "/mascot/optimized/plate_dark.webp",

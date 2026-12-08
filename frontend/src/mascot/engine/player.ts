@@ -61,8 +61,6 @@ export class MascotEngine {
 
   tick(now: number, signals: MascotSignal[], reducedMotion: boolean) {
     for (const signal of signals) this.handle(signal, now, reducedMotion);
-    this.flushTaps(now, reducedMotion);
-    if (now >= this.hoverLeaveAt) { this.hoverInside = false; this.hoverLeaveAt = Number.POSITIVE_INFINITY; }
 
     const guarded = this.hidden || this.busy || this.fullscreen;
     if (guarded) {
@@ -71,15 +69,42 @@ export class MascotEngine {
         this.view.mode = "guarded";
         this.view.transitionMs = 450;
         this.tapCount = 0;
+        this.tapDueAt = Number.POSITIVE_INFINITY;
+        this.tapAnchorX = null;
+        this.hoverInside = false;
+        this.hoverLeaveAt = Number.POSITIVE_INFINITY;
+        this.phaseUntil = 0;
+        this.quietUntil = 0;
+        this.companionUntil = 0;
         this.dirty = true;
       }
       return;
     }
     if (this.view.mode === "guarded") {
+      this.lastHeartbeatAt = now;
+      this.lastActivityAt = now;
+      this.lastPersistAt = now;
       this.returnToRest(now, 1_500);
       return;
     }
 
+    this.flushTaps(now, reducedMotion);
+    if (now >= this.hoverLeaveAt) {
+      this.hoverInside = false;
+      this.hoverLeaveAt = Number.POSITIVE_INFINITY;
+    }
+    if (reducedMotion && this.view.behavior) {
+      if (this.priority === mascotConfig.priorities.autonomous) {
+        if (this.view.mode === "peek") this.view.mode = "rest";
+        this.cancelAction();
+        this.nextActionAt = now + this.nextGap();
+      } else {
+        // Keep combo and shy-recovery deadlines, but discard the old animation.
+        this.view.behavior = null;
+      }
+      this.view.transitionMs = 1;
+      this.dirty = true;
+    }
     this.advanceDrives(now, this.view.mode === "sleep");
 
     if (this.view.mode === "shy" && now >= this.phaseUntil) {
@@ -337,7 +362,6 @@ export class MascotEngine {
     const minutes = elapsed / 60_000;
     const drives = this.view.drives;
     decayDrives(drives, minutes, sleeping);
-    this.dirty = true;
     if (now - this.lastPersistAt >= mascotConfig.motion.persistenceMs && this.storage) {
       this.lastPersistAt = now;
       try {

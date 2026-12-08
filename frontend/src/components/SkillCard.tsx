@@ -10,7 +10,7 @@ import {
   RiStarFill,
   RiCalendarLine,
 } from "@remixicon/react";
-import type { Skill } from "../types/skill";
+import type { Skill, SkillsQueryParams } from "../types/skill";
 import { timeAgo } from "../utils/time";
 import { FavoriteButton } from "./FavoriteButton";
 import { CompareButton } from "./CompareButton";
@@ -18,6 +18,7 @@ import { useI18n } from "../i18n/I18nContext";
 
 interface Props {
   skill: Skill;
+  sortBy?: SkillsQueryParams["sort_by"];
   onSelect?: (skill: Skill) => void;
   onShowDetail?: (skill: Skill) => void;
 }
@@ -32,8 +33,13 @@ function getCategoryIcon(category: string) {
   return <RiBox3Line className="w-4 h-4 text-[var(--ps-text-muted)]" />;
 }
 
-export const SkillCard = memo(function SkillCard({ skill }: Props) {
-  const { lang } = useI18n();
+export const SkillCard = memo(function SkillCard({ skill, sortBy }: Props) {
+  const { t, lang } = useI18n();
+  let metric: string | undefined;
+  if (sortBy === "score") metric = `${t("table.score")} · ${skill.score?.toFixed(1) ?? "—"}`;
+  if (sortBy === "quality_score") metric = `${t("sort.qualityScore")} · ${skill.quality_score?.toFixed(1) ?? "—"}`;
+  if (sortBy === "star_momentum") metric = `${t("sort.momentum")} · ${(skill.star_momentum ?? 0).toFixed(3)}`;
+  if (sortBy === "created_at") metric = `${lang === "zh" ? "创建" : "Created"} · ${timeAgo(skill.created_at, lang)}`;
   return (
     <div
       className="group relative p-4 rounded-[var(--ps-radius-card)] border border-[var(--ps-border)] bg-[var(--ps-bg-card)] hover:border-[var(--ps-border-glow)] transition-all duration-300 cursor-pointer flex flex-col h-full"
@@ -61,6 +67,8 @@ export const SkillCard = memo(function SkillCard({ skill }: Props) {
         {skill.description || (lang === "zh" ? "暂无项目简介" : "No description provided.")}
       </p>
 
+      {metric && <span className="mb-2 text-xs font-medium text-[var(--ps-text-secondary)]">{metric}</span>}
+
       {/* Footer Meta Row: Author & Repository metrics */}
       <div className="flex items-center justify-between gap-2 mt-auto pt-2 border-t border-[var(--ps-border)] text-xs text-[var(--ps-text-muted)]">
         {/* Author */}
@@ -85,7 +93,7 @@ export const SkillCard = memo(function SkillCard({ skill }: Props) {
           {skill.last_commit_at && (
             <span className="flex items-center gap-1">
               <RiCalendarLine className="w-3.5 h-3.5 text-[var(--ps-text-muted)]" />
-              <span title="Last commit">{timeAgo(skill.last_commit_at)}</span>
+              <span title={lang === "zh" ? "最近提交" : "Last commit"}>{timeAgo(skill.last_commit_at, lang)}</span>
             </span>
           )}
         </div>

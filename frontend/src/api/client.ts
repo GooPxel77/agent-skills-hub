@@ -1,4 +1,4 @@
-import { readPublished, staticSkills, staticDetail, staticByIds } from "./staticCatalog";
+import { readPublished, staticSkills, staticDetail, staticByIds, staticSuggestions } from "./staticCatalog";
 import type {
   CategoryCount,
   ExtraRepoData,
@@ -6,6 +6,7 @@ import type {
   MasterData,
   PaginatedSkills,
   SearchQueryData,
+  SearchSuggestion,
   Skill,
   SkillDetail,
   SkillsQueryParams,
@@ -140,20 +141,20 @@ export async function fetchNewThisWeek(limit = 10): Promise<Skill[]> {
   return request<Skill[]>(`/api/rising?days=7&limit=${limit}`);
 }
 
-export async function fetchQuickSearch(query: string, limit = 8): Promise<Skill[]> {
+export async function fetchQuickSearch(query: string, limit = 8): Promise<SearchSuggestion[]> {
   if (!query.trim()) return [];
-  if (USE_STATIC) return (await staticSkills({ page:1, page_size:Math.min(50,limit), sort_by:"score", sort_order:"desc", search:query })).items;
+  if (USE_STATIC) return staticSuggestions(query, limit);
   if (USE_SUPABASE) {
     const sb = supabase!;
     const pat = `%${query}%`;
     const { data, error } = await sb
       .from("skills")
-      .select("id,repo_full_name,repo_name,repo_url,description,author_name,author_avatar_url,stars,score,category,language,platforms,size_category,repo_size_kb,author_followers,forks,open_issues,total_issues,total_commits,topics,license,star_momentum,project_type,last_commit_at,created_at,last_synced,quality_completeness,quality_clarity,quality_specificity,quality_examples,quality_agent_readiness,quality_score,readme_size,readme_structure_score,estimated_tokens,homepage_url")
+      .select("id,repo_full_name,repo_name,description,author_name,author_avatar_url,stars")
       .or(`repo_name.ilike.${pat},description.ilike.${pat},author_name.ilike.${pat},topics.ilike.${pat}`)
       .order("score", { ascending: false })
       .limit(limit);
     if (error) throw new Error(error.message);
-    return (data ?? []) as unknown as Skill[];
+    return data ?? [];
   }
   return request<PaginatedSkills | Skill[]>(`/api/skills?search=${encodeURIComponent(query)}&page_size=${Math.min(50,limit)}&sort_by=score&sort_order=desc`).then(
     result => Array.isArray(result) ? result : result.items,
@@ -178,8 +179,16 @@ export async function fetchSkillBySlug(slug: string): Promise<SkillDetail> {
 
 export async function fetchSkillsByIds(ids: number[]): Promise<Skill[]> {
   if (ids.length === 0) return [];
+  const valid = [...new Set(ids)].filter(id => Number.isSafeInteger(id) && id > 0);
+  const result: Skill[] = [];
+  for (let start = 0; start < valid.length; start += 50) {
+    result.push(...await fetchSkillBatch(valid.slice(start, start + 50)));
+  }
+  return result;
+}
+
+async function fetchSkillBatch(ids: number[]): Promise<Skill[]> {
   if (USE_STATIC) return staticByIds(ids);
-  ids = [...new Set(ids)].filter(id => Number.isSafeInteger(id) && id > 0).slice(0, 50);
   if (USE_SUPABASE) {
     const { data, error } = await supabase!.from("skills").select(SKILL_COLUMNS).in("id", ids);
     if (error) throw new Error(error.message);

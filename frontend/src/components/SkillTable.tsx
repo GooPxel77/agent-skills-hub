@@ -15,10 +15,10 @@ interface Props {
 }
 
 export function SkillTable({ skills }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
 
   return (
-    <div className="overflow-x-auto ps-card border border-[var(--ps-border)] rounded-[var(--ps-radius-card)]">
+    <div className="relative overflow-x-auto ps-card border border-[var(--ps-border)] rounded-[var(--ps-radius-card)]">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-[var(--ps-border)] text-left text-[var(--ps-text-secondary)]">
@@ -29,7 +29,7 @@ export function SkillTable({ skills }: Props) {
             <th className="px-4 py-3 font-medium text-right">{t("table.stars")}</th>
             <th className="px-4 py-3 font-medium text-right hidden sm:table-cell">{t("table.momentum")}</th>
             <th className="px-4 py-3 font-medium text-right hidden md:table-cell">{t("table.updated")}</th>
-            <th className="px-3 py-3 font-medium text-right"><span className="sr-only">Actions</span></th>
+            <th className="px-3 py-3 font-medium text-right"><span className="sr-only">{t("table.actions")}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -103,7 +103,7 @@ export function SkillTable({ skills }: Props) {
                   )}
                 </td>
                 <td className="px-4 py-3 text-right text-[var(--ps-text-muted)] hidden md:table-cell">
-                  {timeAgo(skill.last_commit_at)}
+                  {timeAgo(skill.last_commit_at, lang)}
                 </td>
                 <td className="px-3 py-3 text-right">
                   <div className="inline-flex items-center justify-end gap-1">

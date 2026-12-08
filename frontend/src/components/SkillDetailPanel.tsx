@@ -1,3 +1,4 @@
+import { formatTokenEstimate } from "../utils/time";
 import { useEffect, useState } from "react";
 import { RiCloseLine, RiStarLine, RiGitBranchLine, RiErrorWarningLine, RiPriceTag3Line, RiGithubFill } from "@remixicon/react";
 import { fetchSkillDetail } from "../api/client";
@@ -111,7 +112,7 @@ export function SkillDetailPanel({ skill, onClose, onNavigateSkill }: Props) {
               { label: t("detail.stars"), value: data.stars.toLocaleString(), Icon: RiStarLine },
               { label: t("detail.forks"), value: data.forks.toLocaleString(), Icon: RiGitBranchLine },
               { label: t("detail.issues"), value: data.open_issues.toLocaleString(), Icon: RiErrorWarningLine },
-              { label: t("detail.tokens"), value: data.estimated_tokens > 0 ? `~${(data.estimated_tokens / 1000).toFixed(0)}k` : "-", Icon: RiPriceTag3Line },
+              { label: t("detail.tokens"), value: formatTokenEstimate(data.estimated_tokens), Icon: RiPriceTag3Line },
             ].map((stat) => (
               <div key={stat.label} className="rounded-lg p-3 text-center" style={{ background: 'var(--ps-bg-elevated)' }}>
                 <stat.Icon className="w-4 h-4 mx-auto mb-1" style={{ color: 'var(--ps-text-muted)' }} />

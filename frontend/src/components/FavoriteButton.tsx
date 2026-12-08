@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n/I18nContext";
 import { RiBookmarkLine, RiBookmarkFill } from "@remixicon/react";
 import { useFavorites } from "../hooks/useFavorites";
 
@@ -8,7 +9,9 @@ interface Props {
 
 export function FavoriteButton({ skillId, size = "md" }: Props) {
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { t } = useI18n();
   const active = isFavorite(skillId);
+  const label = active ? t("favorites.remove") : t("favorites.add");
   const sz = size === "sm" ? "w-11 h-11 rounded" : "w-11 h-11 rounded-lg";
   const iconSz = size === "sm" ? "w-4 h-4" : "w-5 h-5";
 
@@ -29,8 +32,8 @@ export function FavoriteButton({ skillId, size = "md" }: Props) {
         }
       `}
       aria-pressed={active}
-      aria-label={active ? "Remove from favorites" : "Add to favorites"}
-      title={active ? "Remove from favorites" : "Add to favorites"}
+      aria-label={label}
+      title={label}
     >
       {active ? (
         <RiBookmarkFill className={`${iconSz} transition-transform`} />

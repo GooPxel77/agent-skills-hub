@@ -7,7 +7,8 @@ import "./mascot.css"
 import { useMascotSenses } from "./engine/senses"
 import { useI18n } from "../i18n/I18nContext"
 
-const DISMISS_KEY = `${mascotConfig.storageKey}-dismissed`
+import { useTheme } from "../contexts/ThemeContext"
+import { setMascotEnabled } from "./preference"
 
 const initialSnapshot: MascotSnapshot = {
   mode: "rest",
@@ -20,26 +21,24 @@ const initialSnapshot: MascotSnapshot = {
 
 export default function SkillMascot() {
   const { lang } = useI18n()
-  const [dismissed, setDismissed] = useState(() => {
-    try { return localStorage.getItem(DISMISS_KEY) === "1" } catch { return false }
-  })
   const [snapshot, setSnapshot] = useState(initialSnapshot)
-  const [theme, setTheme] = useState<"light" | "dark">("dark")
+  const { effective: theme } = useTheme()
+  const previousTheme = useRef(theme)
   const signalsRef = useRef<MascotSignal[]>([])
   const buttonRef = useRef<HTMLButtonElement>(null)
   const dockRef = useRef<HTMLElement>(null)
-  const [renderPaused, setRenderPaused] = useState(false)
+  const [offscreen, setOffscreen] = useState(false)
   useEffect(() => {
-    let visible = true
-    const sync = () => setRenderPaused(document.hidden || !visible)
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() })
+    const observer = new IntersectionObserver(([entry]) => setOffscreen(!entry.isIntersecting))
     if (dockRef.current) observer.observe(dockRef.current)
-    document.addEventListener("visibilitychange", sync)
-    sync()
-    return () => { observer.disconnect(); document.removeEventListener("visibilitychange", sync) }
+    return () => observer.disconnect()
   }, [])
 
-  useMascotSenses(buttonRef, signalsRef, setSnapshot, setTheme)
+  useMascotSenses(buttonRef, signalsRef, setSnapshot)
+  useEffect(() => {
+    if (previousTheme.current !== theme) signalsRef.current.push({ type: "theme" })
+    previousTheme.current = theme
+  }, [theme])
 
   const anchorX = () => {
     const box = buttonRef.current?.getBoundingClientRect()
@@ -72,12 +71,12 @@ export default function SkillMascot() {
     "--skill-action-ms": `${snapshot.actionMs}ms`,
   } as CSSProperties
 
-  if (dismissed) return null
+  const hidden = ["guarded", "shy_hide", "shy_wait"].includes(snapshot.mode)
 
   return (
     <div className="skill-mascot-boundary">
-      <button type="button" aria-label={lang === "zh" ? "隐藏桌宠" : "Hide mascot"} title={lang === "zh" ? "隐藏桌宠" : "Hide mascot"} className="pointer-events-auto fixed right-4 bottom-4 min-w-11 min-h-11 rounded-full border border-[var(--ps-border)] bg-[var(--ps-bg-surface)] text-[var(--ps-text-secondary)] hover:text-[var(--ps-text-primary)] hover:border-[var(--ps-border-glow)] shadow-sm transition-colors cursor-pointer" onClick={() => { setDismissed(true); try { localStorage.setItem(DISMISS_KEY, "1") } catch { /* ignore */ } }}>×</button>
-    <aside ref={dockRef} data-render-paused={renderPaused || snapshot.mode === "guarded" || snapshot.mode === "shy_wait" ? "true" : "false"} aria-label="Skill Lab mascot" className="skill-mascot-dock" data-mode={snapshot.mode}
+      <button type="button" hidden={snapshot.mode === "guarded"} aria-label={lang === "zh" ? "隐藏桌宠" : "Hide mascot"} title={lang === "zh" ? "隐藏桌宠" : "Hide mascot"} className="pointer-events-auto fixed right-4 bottom-4 min-w-11 min-h-11 rounded-full border border-[var(--ps-border)] bg-[var(--ps-bg-surface)] text-[var(--ps-text-secondary)] hover:text-[var(--ps-text-primary)] hover:border-[var(--ps-border-glow)] shadow-sm transition-colors cursor-pointer" onClick={() => setMascotEnabled(false)}>×</button>
+    <aside ref={dockRef} inert={hidden} data-render-paused={offscreen || snapshot.mode === "guarded" || snapshot.mode === "shy_wait" ? "true" : "false"} aria-label={lang === "zh" ? "Skill Lab 桌宠" : "Skill Lab mascot"} className="skill-mascot-dock" data-mode={snapshot.mode}
       data-behavior={snapshot.behavior ?? "idle"} data-theme={theme} style={style}
       onTransitionEnd={(event) => {
         if (event.target === event.currentTarget && event.propertyName === "transform")

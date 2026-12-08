@@ -4,7 +4,7 @@ import type { SkillsQueryParams } from "../types/skill";
 
 const DEFAULT_PARAMS: SkillsQueryParams = {
   page: 1,
-  page_size: 20,
+  page_size: 24,
   sort_by: "last_commit_at",
   sort_order: "desc",
 };
@@ -19,7 +19,7 @@ export function useUrlParams() {
 
   const params: SkillsQueryParams = useMemo(() => {
     const page = Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, Math.trunc(Number(searchParams.get("page"))) || 1));
-    const page_size = Math.min(50, Math.max(1, Math.trunc(Number(searchParams.get("page_size"))) || 20));
+    const page_size = Math.min(50, Math.max(1, Math.trunc(Number(searchParams.get("page_size"))) || DEFAULT_PARAMS.page_size));
     const rawSort = searchParams.get("sort_by") || DEFAULT_PARAMS.sort_by;
     const sort_by = (["score","stars","last_commit_at","created_at","quality_score","star_momentum"].includes(rawSort) ? rawSort : DEFAULT_PARAMS.sort_by) as SkillsQueryParams["sort_by"];
     const sort_order = searchParams.get("sort_order") === "asc" ? "asc" : "desc";
@@ -56,8 +56,7 @@ export function useUrlParams() {
     (update: Partial<SkillsQueryParams>) => {
       setSearchParams((prev) => {
         const next = new URLSearchParams(prev);
-        // Always keep tab=explore when we're updating explore params
-        next.set("tab", "explore");
+        if (next.get("tab") !== "favorites") next.set("tab", "explore");
 
         for (const [key, value] of Object.entries(update)) {
           if (value === undefined || value === null || value === "") {

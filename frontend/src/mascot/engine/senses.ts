@@ -2,11 +2,10 @@ import { useEffect, type RefObject, type Dispatch, type SetStateAction } from "r
 import { mascotConfig } from "../../mascot.config";
 import { MascotEngine, type MascotSignal, type MascotSnapshot } from "./player";
 
-function isEditing(target: Element | null) {
-  return Boolean(target?.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])"))
-}
+const guardSelector = '[data-mascot-busy="true"], [aria-busy="true"], [role="dialog"][aria-modal="true"], [role="dialog"][data-state="open"], dialog[open]';
+const editorSelector = "textarea, select, [contenteditable]:not([contenteditable='false']), input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio],[type=hidden])";
 
-export function useMascotSenses(buttonRef: RefObject<HTMLButtonElement | null>, signalsRef: RefObject<MascotSignal[]>, setSnapshot: Dispatch<SetStateAction<MascotSnapshot>>, setTheme: Dispatch<SetStateAction<"light" | "dark">>) {
+export function useMascotSenses(buttonRef: RefObject<HTMLButtonElement | null>, signalsRef: RefObject<MascotSignal[]>, setSnapshot: Dispatch<SetStateAction<MascotSnapshot>>) {
   useEffect(() => {
     let storage: Storage | null = null
     try { storage = window.localStorage } catch { /* Storage is optional. */ }
@@ -15,21 +14,13 @@ export function useMascotSenses(buttonRef: RefObject<HTMLButtonElement | null>, 
     engine.consumeChanged()
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const readTheme = () => {
-      const root = document.documentElement
-      const next = root.classList.contains("dark") || root.dataset.theme === "dark" ? "dark" : "light"
-      setTheme((previous) => {
-        if (previous !== next) signalsRef.current.push({ type: "theme" })
-        return next
-      })
-    }
-    readTheme()
-    const themeObserver = new MutationObserver(readTheme)
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] })
-
+    let suspended: boolean | undefined
+    let editor: Element | null = null
+    let disposed = false
     let lastScrollPosition = window.scrollY
     const scrollPositions = new WeakMap<Element, number>()
     const onScroll = (event: Event) => {
+      if (suspended) return
       const target = event.target
       const next = target instanceof Element ? target.scrollTop : window.scrollY
       const previous = target instanceof Element ? (scrollPositions.get(target) ?? 0) : lastScrollPosition
@@ -43,6 +34,7 @@ export function useMascotSenses(buttonRef: RefObject<HTMLButtonElement | null>, 
     let lastPointerActivityAt = 0
     let lastPointerSampleAt = 0
     const onPointerMove = (event: PointerEvent) => {
+      if (suspended) return
       const now = Date.now()
       if (now - lastPointerSampleAt < mascotConfig.scheduler.tickMs) return
       lastPointerSampleAt = now
@@ -66,45 +58,90 @@ export function useMascotSenses(buttonRef: RefObject<HTMLButtonElement | null>, 
       engine.tick(Date.now(), signalsRef.current.splice(0), motionQuery.matches)
       if (engine.consumeChanged()) setSnapshot(engine.snapshot())
     }
-    const onVisibility = () => {
-      signalsRef.current.push({ type: "document_hidden", value: document.hidden })
+    const guards = new Set(document.querySelectorAll(guardSelector))
+    const syncGuard = () => {
+      if (disposed) return
+      const hidden = document.hidden
+      const fullscreen = Boolean(document.fullscreenElement)
+      editor = document.activeElement?.closest(editorSelector) ?? null
+      const busy = Boolean(editor) ||
+        [...guards].some(el => !el.closest('[hidden], [aria-hidden="true"]') &&
+          el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden")
+      const pause = hidden || fullscreen || busy
+      if (pause === suspended) return
+      suspended = pause
+      window.clearInterval(interval)
+      signalsRef.current.length = 0
+      signalsRef.current.push({ type: "document_hidden", value: hidden },
+        { type: "fullscreen", value: fullscreen }, { type: "busy", value: busy })
       step()
-      if (interval !== undefined) window.clearInterval(interval)
-      interval = document.hidden ? undefined : window.setInterval(step, mascotConfig.scheduler.tickMs)
+      if (!pause) {
+        lastPointer = { x: 0, y: 0, at: 0 }
+        lastScrollPosition = window.scrollY
+        interval = window.setInterval(step, mascotConfig.scheduler.tickMs)
+      }
     }
-    const onFullscreen = () => signalsRef.current.push({ type: "fullscreen", value: Boolean(document.fullscreenElement) })
-    let lastBusy: boolean | null = null
-    const updateBusy = () => {
-      const value = isEditing(document.activeElement) || [...document.querySelectorAll('[data-mascot-busy="true"], [aria-busy="true"], [role="dialog"][aria-modal="true"], [role="dialog"][data-state="open"]')].some(el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden" && el.getAttribute("aria-hidden") !== "true")
-      if (value !== lastBusy) { signalsRef.current.push({ type: "busy", value }); lastBusy = value }
+    const onFocusIn = syncGuard
+    const onFocusOut = () => queueMicrotask(syncGuard)
+    const markerAttributes = ["data-mascot-busy", "data-state", "aria-busy", "role", "aria-modal", "open"]
+    const observeGuards = (observer: MutationObserver) => {
+      // Class/style churn is irrelevant unless a marked element could change visibility.
+      const attributeFilter = guards.size
+        ? [...markerAttributes, "aria-hidden", "hidden", "class", "style"]
+        : markerAttributes
+      observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter })
     }
-    const onFocusIn = () => updateBusy()
-    const onFocusOut = () => queueMicrotask(updateBusy)
-    const busyObserver = new MutationObserver(updateBusy)
-    busyObserver.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-mascot-busy", "data-state", "aria-busy", "aria-hidden"] })
-
-    document.addEventListener("visibilitychange", onVisibility)
-    document.addEventListener("fullscreenchange", onFullscreen)
+    const busyObserver = new MutationObserver((records, observer) => {
+      const hadGuards = guards.size > 0
+      let changed = Boolean(editor && !editor.isConnected)
+      for (const el of guards) {
+        if (!el.isConnected) { guards.delete(el); changed = true }
+      }
+      for (const record of records) {
+        if (record.type === "attributes") {
+          const el = record.target as Element
+          if (el.matches(guardSelector)) { guards.add(el); changed = true }
+          else if (guards.delete(el)) changed = true
+          else if ([...guards].some(guard => el.contains(guard))) changed = true
+          continue
+        }
+        for (const node of record.addedNodes) {
+          if (!(node instanceof Element)) continue
+          if (node.matches(guardSelector)) { guards.add(node); changed = true }
+          if (!node.childElementCount) continue
+          for (const guard of node.querySelectorAll(guardSelector)) { guards.add(guard); changed = true }
+        }
+      }
+      if (hadGuards !== (guards.size > 0)) observeGuards(observer)
+      if (changed) syncGuard()
+    })
+    observeGuards(busyObserver)
+    const onResize = () => { if (guards.size) syncGuard() }
+    window.addEventListener("resize", onResize)
+    const onMotionChange = () => { if (!suspended) step() }
+    motionQuery.addEventListener("change", onMotionChange)
+    document.addEventListener("visibilitychange", syncGuard)
+    document.addEventListener("fullscreenchange", syncGuard)
     document.addEventListener("focusin", onFocusIn)
     document.addEventListener("focusout", onFocusOut)
     document.addEventListener("scroll", onScroll, { capture: true, passive: true })
     window.addEventListener("pointermove", onPointerMove, { passive: true })
-    onVisibility()
-    onFullscreen()
-    updateBusy()
+    syncGuard()
 
     return () => {
+      disposed = true
       window.clearInterval(interval)
-      themeObserver.disconnect()
+      motionQuery.removeEventListener("change", onMotionChange)
+      window.removeEventListener("resize", onResize)
       busyObserver.disconnect()
-      document.removeEventListener("visibilitychange", onVisibility)
-      document.removeEventListener("fullscreenchange", onFullscreen)
+      document.removeEventListener("visibilitychange", syncGuard)
+      document.removeEventListener("fullscreenchange", syncGuard)
       document.removeEventListener("focusin", onFocusIn)
       document.removeEventListener("focusout", onFocusOut)
       document.removeEventListener("scroll", onScroll, true)
       window.removeEventListener("pointermove", onPointerMove)
       signalsRef.current = []
     }
-  }, [buttonRef, signalsRef, setSnapshot, setTheme])
+  }, [buttonRef, signalsRef, setSnapshot])
 
 }

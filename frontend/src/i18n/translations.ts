@@ -1,5 +1,15 @@
 export const translations = {
   zh: {
+    "search.skills": "搜索技能",
+    "search.saved": "搜索收藏",
+    "search.suggestions": "搜索建议",
+    "search.clear": "清除搜索",
+    "pagination.prev": "上一页",
+    "pagination.next": "下一页",
+    "favorites.add": "加入收藏",
+    "favorites.remove": "取消收藏",
+    "table.actions": "操作",
+    "filter.all": "全部",
     // Header
     "header.subtitle": "GitHub AI 技能目录 · 自动收录与评分",
     "header.lastUpdated": "最后更新:",
@@ -325,6 +335,16 @@ export const translations = {
     "footer.autoUpdated": "定期更新",
   },
   en: {
+    "search.skills": "Search skills",
+    "search.saved": "Search saved projects",
+    "search.suggestions": "Search suggestions",
+    "search.clear": "Clear search",
+    "pagination.prev": "Prev",
+    "pagination.next": "Next",
+    "favorites.add": "Add to favorites",
+    "favorites.remove": "Remove from favorites",
+    "table.actions": "Actions",
+    "filter.all": "All",
     "header.subtitle":
       "A searchable index of GitHub agent tools",
     "header.lastUpdated": "Last updated:",

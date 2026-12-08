@@ -3,19 +3,27 @@
  * Replaces 8+ duplicate timeAgo implementations across components.
  */
 
-export function timeAgo(dateStr: string | null): string {
-  if (!dateStr) return "Unknown";
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.floor(hrs / 24);
-  if (days === 1) return "Yesterday";
-  if (days < 30) return `${days}d ago`;
-  if (days < 365) return `${Math.floor(days / 30)}mo ago`;
-  return `${Math.floor(days / 365)}y ago`;
+const relativeTime = {
+  en: new Intl.RelativeTimeFormat("en", { style: "short", numeric: "auto" }),
+  zh: new Intl.RelativeTimeFormat("zh-CN", { style: "short", numeric: "auto" }),
+};
+const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+
+export function formatTokenEstimate(count: number) {
+  return count > 0 ? `~${compact.format(count)}` : "—";
+}
+
+export function timeAgo(dateStr: string | null, lang: "en" | "zh" = "en"): string {
+  const minutes = dateStr ? Math.floor((Date.now() - Date.parse(dateStr)) / 60000) : NaN;
+  if (!Number.isFinite(minutes)) return lang === "zh" ? "未知" : "Unknown";
+  if (minutes < 1) return lang === "zh" ? "刚刚" : "Just now";
+  const fmt = relativeTime[lang];
+  if (minutes < 60) return fmt.format(-minutes, "minute");
+  if (minutes < 1440) return fmt.format(-Math.floor(minutes / 60), "hour");
+  const days = Math.floor(minutes / 1440);
+  if (days < 30) return fmt.format(-days, "day");
+  if (days < 365) return fmt.format(-Math.floor(days / 30), "month");
+  return fmt.format(-Math.floor(days / 365), "year");
 }
 
 export function formatStars(stars: number): string {

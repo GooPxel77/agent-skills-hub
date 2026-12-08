@@ -1,6 +1,6 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useSyncExternalStore } from "react";
 import { useCompare } from "./hooks/useCompare";
-import SkillMascot from "./mascot/Mascot";
+import { useMascotEnabled } from "./mascot/preference";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -15,10 +15,20 @@ const AdminLayout = lazy(() => import("./pages/admin/AdminLayout").then(module =
 const CategoryPage = lazy(() => import("./pages/CategoryPage").then(module => ({ default: module.CategoryPage })));
 const AboutPage = lazy(() => import("./pages/AboutPage").then(module => ({ default: module.AboutPage })));
 
+const SkillMascot = lazy(() => import("./mascot/Mascot"));
+const desktop = window.matchMedia("(min-width: 768px)");
+function subscribeDesktop(listener: () => void) {
+  desktop.addEventListener("change", listener);
+  return () => desktop.removeEventListener("change", listener);
+}
+
 function SkillMascotMount() {
   const { pathname } = useLocation();
   const { items } = useCompare();
-  return pathname.startsWith("/admin") || items.length > 0 ? null : <SkillMascot />;
+  const enabled = useMascotEnabled();
+  const isDesktop = useSyncExternalStore(subscribeDesktop, () => desktop.matches, () => false);
+  if (!enabled || !isDesktop || pathname.startsWith("/admin") || items.length > 0) return null;
+  return <Suspense fallback={null}><SkillMascot /></Suspense>;
 }
 
 function App() {

@@ -1,5 +1,5 @@
 import { readFileSync, mkdirSync, writeFileSync, renameSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 
 export const SKILL_FIELDS = ["id", "repo_full_name", "repo_name", "repo_url", "description", "homepage_url", "author_name", "author_avatar_url", "author_followers", "stars", "forks", "open_issues", "total_issues", "total_commits", "language", "category", "topics", "license", "score", "star_momentum", "project_type", "last_commit_at", "created_at", "last_synced", "first_seen", "quality_completeness", "quality_clarity", "quality_specificity", "quality_examples", "quality_agent_readiness", "quality_score", "size_category", "repo_size_kb", "readme_size", "readme_structure_score", "platforms", "estimated_tokens"];
 export const snapshotPath = process.env.CATALOG_SNAPSHOT_PATH || '.cache/catalog-snapshot.json';
@@ -74,4 +74,13 @@ export function enrichMasters(result, skills) {
       }))
     };
   });
+}
+
+
+// Common queries can stop after the first 256 ranked projects.
+export function writeSuggestionIndex(skills, directory) {
+  const rows = [...skills].sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || b.id - a.id)
+    .map(s => [s.id, s.repo_full_name, s.repo_name, s.author_name, s.description ?? "", s.author_avatar_url, s.stars, s.topics ?? ""]);
+  writeFileSync(join(directory, "suggestions.json"), JSON.stringify(rows.slice(0, 256)));
+  writeFileSync(join(directory, "suggestions-rest.json"), JSON.stringify(rows.slice(256)));
 }

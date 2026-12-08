@@ -113,7 +113,7 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
               fontWeight: !params.category ? 500 : 400,
             }}
           >
-            All
+            {t("filter.all")}
           </button>
           {categories.map((cat) => (
             <button

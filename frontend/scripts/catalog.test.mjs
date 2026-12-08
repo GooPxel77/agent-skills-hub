@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { SKILL_FIELDS, buildLanding } from './lib/catalog.mjs';
+import { SKILL_FIELDS, buildLanding, writeSuggestionIndex } from './lib/catalog.mjs';
 const generatedAt='2026-10-06T00:00:00Z';
 const skill=(id,extra={})=>({
   ...Object.fromEntries(SKILL_FIELDS.map(key=>[key,null])),
@@ -140,5 +140,36 @@ test('source download never invents package or MCP installation commands', async
   }
   for (const repo_full_name of ['../repo', 'owner/..', 'owner/repo;echo bad', 'owner/repo extra']) {
     assert.deepEqual(module.getInstallCommands(skill(1, { repo_full_name })), []);
+  }
+});
+
+test('suggestions stop after the first ranked file and still find rare matches in the remainder', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'skills-suggestions-'));
+  const entries = Array.from({ length: 257 }, (_, i) => skill(i + 1, {
+    score: 257 - i, topics: i === 256 ? '["rare-topic"]' : '[]',
+  }));
+  const originalFetch = globalThis.fetch;
+  try {
+    writeSuggestionIndex(entries.reverse(), directory);
+    const ts = await import('typescript');
+    const source = readFileSync(resolve('src/api/staticCatalog.ts'), 'utf8');
+    const compiled = ts.default.transpileModule(source, {
+      compilerOptions: { module: ts.default.ModuleKind.ESNext, target: ts.default.ScriptTarget.ES2022 },
+    }).outputText.replaceAll('import.meta.env', '({ BASE_URL: "https://suggestions.test/" })');
+    const { staticSuggestions } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
+    const requests = [];
+    globalThis.fetch = async url => {
+      const filename = new URL(url).pathname.split('/').at(-1);
+      requests.push(filename);
+      return new Response(readFileSync(join(directory, filename)));
+    };
+    assert.deepEqual((await staticSuggestions('agent', 2)).map(s => s.id), [1, 2]);
+    assert.deepEqual(requests, ['suggestions.json']);
+    assert.deepEqual((await staticSuggestions('useful RARE-topic', 6)).map(s => s.id), [257]);
+    assert.deepEqual(await staticSuggestions('missing-keyword', 6), []);
+    assert.deepEqual(requests, ['suggestions.json', 'suggestions-rest.json']);
+  } finally {
+    globalThis.fetch = originalFetch;
+    rmSync(directory, { recursive: true, force: true });
   }
 });
