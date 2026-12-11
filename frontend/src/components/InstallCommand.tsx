@@ -84,7 +84,7 @@ export function InstallCommand({ skill }: Props) {
           href={readmeUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs text-[var(--ps-neon-cyan)] hover:underline"
+          className="inline-flex min-h-11 items-center gap-1 text-xs text-[var(--ps-neon-cyan)] hover:underline"
         >
           <span>{isZh ? "官方文档与指引" : "Official Guide"}</span>
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,7 +105,7 @@ export function InstallCommand({ skill }: Props) {
         <button
           type="button"
           onClick={handleCopy}
-          className="shrink-0 min-h-10 px-3 min-w-[72px] flex items-center justify-center gap-1.5 rounded-md border border-[var(--ps-border)] bg-[var(--ps-bg-surface)] text-xs font-medium text-[var(--ps-text-secondary)] hover:text-[var(--ps-neon-cyan)] hover:border-[var(--ps-border-glow)] transition-colors cursor-pointer"
+          className="shrink-0 min-h-11 px-3 min-w-[72px] flex items-center justify-center gap-1.5 rounded-md border border-[var(--ps-border)] bg-[var(--ps-bg-surface)] text-xs font-medium text-[var(--ps-text-secondary)] hover:text-[var(--ps-neon-cyan)] hover:border-[var(--ps-border-glow)] transition-colors cursor-pointer"
           aria-label={isZh ? "复制克隆命令" : "Copy clone command"}
           title={isZh ? "复制克隆命令" : "Copy clone command"}
         >

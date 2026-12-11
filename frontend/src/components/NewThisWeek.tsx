@@ -72,7 +72,7 @@ export function NewThisWeek() {
                 <p className="text-sm text-[var(--ps-text-secondary)] truncate mt-1">{skill.description || "—"}</p>
                 <p className="mt-1 text-xs text-[var(--ps-text-secondary)] sm:hidden">{dateLabel} {timeAgo(date, lang)}</p>
               </div>
-              <span className="flex items-center gap-1 text-sm tabular-nums text-[var(--ps-text-secondary)] shrink-0" aria-label={`${formatStars(skill.stars)} stars`}><RiStarFill className="w-4 h-4 text-[var(--ps-neon-amber)]" />{formatStars(skill.stars)}</span>
+              <span className="flex items-center gap-1 text-sm tabular-nums text-[var(--ps-text-secondary)] shrink-0" aria-label={`${formatStars(skill.stars)} ${t("table.stars")}`}><RiStarFill className="w-4 h-4 text-[var(--ps-neon-amber)]" />{formatStars(skill.stars)}</span>
               <span className="hidden sm:block w-32 text-right text-xs text-[var(--ps-text-secondary)] shrink-0">{dateLabel} {timeAgo(date, lang)}</span>
             </li>;
           })}

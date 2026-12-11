@@ -14,7 +14,7 @@ export function ViewToggle({ view, onChange }: Props) {
     <div
       role="group"
       aria-label={lang === "zh" ? "切换视图" : "View mode"}
-      className="flex rounded-lg overflow-hidden"
+      className="flex shrink-0 rounded-lg overflow-hidden"
       style={{ border: "1px solid var(--ps-border)" }}
     >
       <button

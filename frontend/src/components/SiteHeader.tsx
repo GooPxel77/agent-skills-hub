@@ -1,4 +1,3 @@
-import { OverviewNav } from "./OverviewNav";
 import { Link } from "react-router-dom";
 import {
   RiDashboardLine,
@@ -12,7 +11,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { useI18n } from "../i18n/I18nContext";
 
 interface Props {
-  /** Show tab navigation (only on Home page) */
+  /** Show primary view navigation (only on Home page) */
   showTabs?: boolean;
   tab?: "overview" | "explore" | "favorites";
   onTabChange?: (tab: "overview" | "explore" | "favorites") => void;
@@ -27,11 +26,11 @@ export function SiteHeader({ showTabs, tab, onTabChange, breadcrumb }: Props) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2">
         <div className="flex items-center justify-between gap-2 mb-1">
           <div className="min-w-0">
-            <Link to="/" className="inline-flex max-w-full items-center gap-2.5 sm:gap-3 group">
+            <Link to="/" className="inline-flex min-h-11 max-w-full items-center gap-2.5 sm:gap-3 group">
               <BrandLogo className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 transition-transform duration-200 group-hover:scale-105" />
-              <h1 className="text-base sm:text-xl font-bold leading-none tracking-tight flex items-center" style={{ color: 'var(--ps-text-primary)' }}>
+              <span className="text-base sm:text-xl font-bold leading-none tracking-tight flex items-center" style={{ color: 'var(--ps-text-primary)' }}>
                 <span className="truncate group-hover:opacity-80 transition-opacity ps-neon-text">Agent Skills Hub</span>
-              </h1>
+              </span>
             </Link>
             <p className="text-xs sm:text-sm mt-1 hidden lg:block" style={{ color: 'var(--ps-text-secondary)' }}>
               {t("header.subtitle")}
@@ -52,14 +51,13 @@ export function SiteHeader({ showTabs, tab, onTabChange, breadcrumb }: Props) {
 
         {/* Tab Navigation or Breadcrumb */}
         {showTabs && onTabChange ? (
-          <div className="-mb-2">
-            <div role="tablist" aria-label={lang === "zh" ? "主视图切换" : "Main views"} className="flex items-center gap-1 pb-0" style={{ borderBottom: '1px solid var(--ps-border)' }}>
+          <nav aria-label={lang === "zh" ? "主视图导航" : "Main views"} className="-mb-2">
+            <div className="flex items-center gap-1 pb-0 overflow-x-auto scrollbar-hide" style={{ borderBottom: '1px solid var(--ps-border)' }}>
               <button
                 type="button"
-                role="tab"
-                aria-selected={tab === "overview"}
+                aria-current={tab === "overview" ? "page" : undefined}
                 onClick={() => onTabChange("overview")}
-                className={`min-h-11 px-3 sm:px-4 py-2 sm:py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer ${tab === "overview"
+                className={`min-h-11 shrink-0 px-2.5 sm:px-4 py-2 sm:py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap ${tab === "overview"
                   ? "text-[var(--ps-neon-cyan)]"
                   : "border-transparent hover:opacity-80"
                   }`}
@@ -73,10 +71,9 @@ export function SiteHeader({ showTabs, tab, onTabChange, breadcrumb }: Props) {
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={tab === "explore"}
+                aria-current={tab === "explore" ? "page" : undefined}
                 onClick={() => onTabChange("explore")}
-                className="min-h-11 px-3 sm:px-4 py-2 sm:py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer"
+                className="min-h-11 shrink-0 px-2.5 sm:px-4 py-2 sm:py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap"
                 style={{
                   borderBottomColor: tab === "explore" ? 'var(--ps-neon-cyan)' : 'transparent',
                   color: tab === "explore" ? 'var(--ps-neon-cyan)' : 'var(--ps-text-secondary)',
@@ -87,10 +84,9 @@ export function SiteHeader({ showTabs, tab, onTabChange, breadcrumb }: Props) {
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={tab === "favorites"}
+                aria-current={tab === "favorites" ? "page" : undefined}
                 onClick={() => onTabChange("favorites")}
-                className="min-h-11 px-3 sm:px-4 py-2 sm:py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer"
+                className="min-h-11 shrink-0 px-2.5 sm:px-4 py-2 sm:py-2.5 text-sm font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap"
                 style={{
                   borderBottomColor: tab === "favorites" ? 'var(--ps-neon-cyan)' : 'transparent',
                   color: tab === "favorites" ? 'var(--ps-neon-cyan)' : 'var(--ps-text-secondary)',
@@ -100,12 +96,10 @@ export function SiteHeader({ showTabs, tab, onTabChange, breadcrumb }: Props) {
                 {t("tab.favorites") || "Saved"}
               </button>
             </div>
-            {/* Section quick navigation (overview tab only) */}
-            {tab === "overview" && <div className="hidden sm:block"><OverviewNav /></div>}
-          </div>
+          </nav>
         ) : breadcrumb && breadcrumb.length > 0 ? (
           <div className="flex items-center gap-2 text-sm -mb-2 pb-2" style={{ borderBottom: '1px solid var(--ps-border)' }}>
-            <Link to="/" className="transition-colors" style={{ color: 'var(--ps-text-muted)' }}
+            <Link to="/" className="inline-flex min-h-11 items-center transition-colors" style={{ color: 'var(--ps-text-muted)' }}
               onMouseEnter={(e) => e.currentTarget.style.color = 'var(--ps-neon-cyan)'}
               onMouseLeave={(e) => e.currentTarget.style.color = 'var(--ps-text-muted)'}
             >

@@ -18,7 +18,7 @@ import {
 } from "@remixicon/react";
 
 export function AboutPage() {
-  const { lang } = useI18n();
+  const { t, lang } = useI18n();
   const [copyState, setCopyState] = useState<{ format: string; status: "success" | "error" } | null>(null);
   const copyTimer = useRef<number | null>(null);
 
@@ -94,13 +94,13 @@ export function AboutPage() {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: "var(--ps-bg-base)", color: "var(--ps-text-primary)" }}>
       <Helmet>
-        <title>About & E-E-A-T Authority Center - Agent Skills Hub</title>
-        <meta name="description" content="Discover Agent Skills Hub's mission, data quality benchmarks, AI crawler indexing feeds (llms.txt), and academic citation guidelines for AI agent tool research." />
+        <title>{t("page.aboutTitle")}</title>
+        <meta name="description" content={t("page.aboutDescription")} />
         <link rel="canonical" href="https://205055.xyz/about" />
         <meta property="og:type" content="article" />
         <meta property="og:site_name" content="Agent Skills Hub" />
-        <meta property="og:title" content="About Agent Skills Hub — E-E-A-T & Technical Overview" />
-        <meta property="og:description" content="Discover Agent Skills Hub's mission, data quality benchmarks, AI crawler indexing feeds (llms.txt), and academic citation guidelines." />
+        <meta property="og:title" content={t("page.aboutTitle")} />
+        <meta property="og:description" content={t("page.aboutDescription")} />
         <meta property="og:url" content="https://205055.xyz/about" />
         <meta property="og:image" content="https://205055.xyz/og-image.png" />
         <meta property="og:image:secure_url" content="https://205055.xyz/og-image.png" />
@@ -110,8 +110,8 @@ export function AboutPage() {
         <meta property="og:image:alt" content="About Agent Skills Hub — E-E-A-T & Technical Overview" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@postsoma-2050" />
-        <meta name="twitter:title" content="About Agent Skills Hub — E-E-A-T & Technical Overview" />
-        <meta name="twitter:description" content="Discover Agent Skills Hub's mission, data quality benchmarks, AI crawler indexing feeds (llms.txt), and academic citation guidelines." />
+        <meta name="twitter:title" content={t("page.aboutTitle")} />
+        <meta name="twitter:description" content={t("page.aboutDescription")} />
         <meta name="twitter:image" content="https://205055.xyz/og-image.png" />
         <meta name="twitter:image:alt" content="About Agent Skills Hub — E-E-A-T & Technical Overview" />
       </Helmet>
@@ -139,6 +139,7 @@ export function AboutPage() {
         </section>
 
         {/* E-E-A-T Pillar Cards */}
+        <h2 className="sr-only">{lang === "zh" ? "质量与可信度" : "Quality and trust"}</h2>
         <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="p-6 rounded-xl border space-y-3 transition-all hover:border-[var(--ps-neon-cyan)]"
                style={{ background: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
@@ -161,12 +162,12 @@ export function AboutPage() {
               <RiAwardLine className="w-5 h-5" />
             </div>
             <h3 className="text-lg font-bold">
-              {lang === "zh" ? "透明的质量评级算法" : "Transparent Quality Score"}
+              {lang === "zh" ? "透明的复用评分" : "Transparent Reuse Score"}
             </h3>
             <p className="text-sm leading-relaxed" style={{ color: "var(--ps-text-secondary)" }}>
               {lang === "zh"
-                ? "依据 Star 趋势、Fork 活跃度、Commit 频率、文档完整度及 License 许可等多维指标综合计算评分。"
-                : "Normalized 0–100 quality scoring derived from community stars, commit velocity, documentation depth, and SPDX licensing."}
+                ? "依据 GitHub 星标趋势、Fork 活跃度、提交频率、文档信号及许可证等多维指标计算 0–100 复用评分。"
+                : "A normalized 0–100 Reuse Score derived from GitHub stars, forks, commit velocity, documentation signals, and licensing."}
             </p>
           </div>
 
@@ -213,7 +214,9 @@ export function AboutPage() {
                   {lang === "zh" ? "精简版 Markdown 目录与核心索引 Map" : "Concise Markdown directory and category mapping"}
                 </p>
               </div>
-              <span className="text-xs font-semibold mt-3 text-[var(--ps-neon-cyan)]">View File &rarr;</span>
+              <span className="text-xs font-semibold mt-3 text-[var(--ps-neon-cyan)]">
+                {lang === "zh" ? "查看文件" : "View file"} &rarr;
+              </span>
             </a>
 
             <a href="/llms-full.txt" target="_blank" rel="noopener noreferrer" 
@@ -228,7 +231,9 @@ export function AboutPage() {
                   {lang === "zh" ? "包含 Schema、API 及 E-E-A-T 的全量 Manifest" : "Complete technical manifest with schemas and quality gates"}
                 </p>
               </div>
-              <span className="text-xs font-semibold mt-3 text-[var(--ps-neon-cyan)]">View File &rarr;</span>
+              <span className="text-xs font-semibold mt-3 text-[var(--ps-neon-cyan)]">
+                {lang === "zh" ? "查看文件" : "View file"} &rarr;
+              </span>
             </a>
 
             <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" 
@@ -243,7 +248,9 @@ export function AboutPage() {
                   {lang === "zh" ? "分层 XML Sitemap 索引与全站 Index" : "Layered XML sitemap index for search crawlers"}
                 </p>
               </div>
-              <span className="text-xs font-semibold mt-3 text-[var(--ps-neon-cyan)]">View File &rarr;</span>
+              <span className="text-xs font-semibold mt-3 text-[var(--ps-neon-cyan)]">
+                {lang === "zh" ? "查看文件" : "View file"} &rarr;
+              </span>
             </a>
           </div>
         </section>
@@ -268,7 +275,7 @@ export function AboutPage() {
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-[var(--ps-neon-cyan)]">BibTeX</span>
                 <button type="button" onClick={() => copyToClipboard(bibtexText, "bibtex")} 
-                        className="min-h-10 flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] transition-colors cursor-pointer">
+                        className="min-h-11 flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] transition-colors cursor-pointer">
                   {copyState?.format === "bibtex" && copyState.status === "success" ? <RiCheckLine className="w-3.5 h-3.5 text-[var(--ps-neon-green)]" /> : <RiFileCopyLine className="w-3.5 h-3.5" />}
                   {copyState?.format === "bibtex"
                     ? copyState.status === "success"
@@ -288,7 +295,7 @@ export function AboutPage() {
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-[var(--ps-neon-cyan)]">APA Format</span>
                   <button type="button" onClick={() => copyToClipboard(apaText, "apa")} 
-                          className="min-h-10 flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] transition-colors cursor-pointer">
+                          className="min-h-11 flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] transition-colors cursor-pointer">
                     {copyState?.format === "apa" && copyState.status === "success" ? <RiCheckLine className="w-3.5 h-3.5 text-[var(--ps-neon-green)]" /> : <RiFileCopyLine className="w-3.5 h-3.5" />}
                     {copyState?.format === "apa"
                       ? copyState.status === "success"
@@ -306,7 +313,7 @@ export function AboutPage() {
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-[var(--ps-neon-cyan)]">IEEE Format</span>
                   <button type="button" onClick={() => copyToClipboard(ieeeText, "ieee")} 
-                          className="min-h-10 flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] transition-colors cursor-pointer">
+                          className="min-h-11 flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] transition-colors cursor-pointer">
                     {copyState?.format === "ieee" && copyState.status === "success" ? <RiCheckLine className="w-3.5 h-3.5 text-[var(--ps-neon-green)]" /> : <RiFileCopyLine className="w-3.5 h-3.5" />}
                     {copyState?.format === "ieee"
                       ? copyState.status === "success"
@@ -328,7 +335,7 @@ export function AboutPage() {
           <div className="flex items-center gap-3">
             <RiStackLine className="w-6 h-6" style={{ color: "var(--ps-neon-cyan)" }} />
             <h2 className="text-xl sm:text-2xl font-bold">
-              {lang === "zh" ? "隐私声明与开源伦理 Commitments" : "Privacy & Open-Source Ethics"}
+              {lang === "zh" ? "隐私声明与开源伦理" : "Privacy & Open-Source Ethics"}
             </h2>
           </div>
           <div className="text-sm leading-relaxed space-y-3" style={{ color: "var(--ps-text-secondary)" }}>

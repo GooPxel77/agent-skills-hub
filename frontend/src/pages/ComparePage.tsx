@@ -9,6 +9,7 @@ import { ScoreBadge } from "../components/ScoreBadge";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { useCompare } from "../hooks/useCompare";
+import { getCategoryLabel } from "../data/categories";
 import type { Skill } from "../types/skill";
 
 export function ComparePage() {
@@ -51,9 +52,9 @@ export function ComparePage() {
     return (
       <div className="min-h-screen flex flex-col">
         <SiteHeader breadcrumb={[{ label: t("compare.title") }]} />
-        <div className="flex-1 flex items-center justify-center py-32">
+        <main className="flex-1 flex items-center justify-center py-32" role="status" aria-label={t("detail.loading")}>
           <div className="w-8 h-8 border-2 border-[var(--ps-neon-cyan)] border-t-transparent rounded-full animate-spin" />
-        </div>
+        </main>
         <SiteFooter />
       </div>
     );
@@ -63,16 +64,19 @@ export function ComparePage() {
     return (
       <div className="min-h-screen flex flex-col">
         <SiteHeader breadcrumb={[{ label: t("compare.title") }]} />
-        <div className="flex-1 text-center py-28 px-4">
+        <main className="flex-1 text-center py-28 px-4">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ps-text-primary)] mb-4">
+            {t("compare.title")}
+          </h1>
           <p className="text-sm sm:text-base text-[var(--ps-text-secondary)] mb-5">{failed
             ? (lang === "zh" ? "无法加载对比数据，请重试。" : "Could not load the comparison. Try again.")
             : missing ? (lang === "zh" ? "部分项目已下架，请重新选择。" : "Some projects are no longer listed. Choose another project.")
             : t("compare.needMore")}</p>
-          {failed && <button className="ps-btn mr-2" onClick={() => setAttempt(n => n + 1)}>{lang === "zh" ? "重试" : "Try again"}</button>}
+          {failed && <button className="ps-btn mr-2" onClick={() => setAttempt(n => n + 1)}>{t("common.retry")}</button>}
           <Link to="/?tab=explore" className="ps-btn ps-btn-primary text-sm">
             {t("compare.backToExplore")}
           </Link>
-        </div>
+        </main>
         <SiteFooter />
       </div>
     );
@@ -85,8 +89,8 @@ export function ComparePage() {
     { key: "issues", label: t("detail.issues"), render: (s: Skill) => s.open_issues.toLocaleString() },
     { key: "commits", label: t("detail.commits"), render: (s: Skill) => s.total_commits.toLocaleString() },
     { key: "followers", label: t("detail.followers"), render: (s: Skill) => s.author_followers.toLocaleString() },
-    { key: "category", label: t("table.category"), render: (s: Skill) => s.category },
-    { key: "language", label: lang === "zh" ? "语言" : "Language", render: (s: Skill) => s.language || "-" },
+    { key: "category", label: t("table.category"), render: (s: Skill) => getCategoryLabel(s.category, lang) },
+    { key: "language", label: t("compare.language"), render: (s: Skill) => s.language || "-" },
     { key: "tokens", label: t("detail.tokens"), render: (s: Skill) => formatTokenEstimate(s.estimated_tokens) },
     { key: "quality", label: t("detail.qualityAnalysis"), render: (s: Skill) => ((s.quality_score || 0)).toFixed(0) },
     { key: "completeness", label: t("detail.completeness"), render: (s: Skill) => ((s.quality_completeness || 0) * 100).toFixed(0) + "%" },
@@ -122,13 +126,13 @@ export function ComparePage() {
   return (
     <div className="min-h-screen flex flex-col">
       <Helmet>
-        <title>{`Compare: ${skills.map((s) => s.repo_name).join(" vs ")} - Agent Skills Hub`}</title>
-        <meta name="description" content="Side-by-side comparison of AI Agent skills, tools, and MCP servers." />
+        <title>{`${t("page.compareTitlePrefix")}: ${skills.map((s) => s.repo_name).join(" vs ")} - Agent Skills Hub`}</title>
+        <meta name="description" content={t("page.compareDescription")} />
         <link rel="canonical" href="https://205055.xyz/compare" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Agent Skills Hub" />
-        <meta property="og:title" content={`Compare: ${skills.map((s) => s.repo_name).join(" vs ")} | Agent Skills Hub`} />
-        <meta property="og:description" content="Side-by-side comparison of AI Agent skills, tools, and MCP servers." />
+        <meta property="og:title" content={`${t("page.compareTitlePrefix")}: ${skills.map((s) => s.repo_name).join(" vs ")} | Agent Skills Hub`} />
+        <meta property="og:description" content={t("page.compareDescription")} />
         <meta property="og:url" content="https://205055.xyz/compare" />
         <meta property="og:image" content="https://205055.xyz/og-image.png" />
         <meta property="og:image:secure_url" content="https://205055.xyz/og-image.png" />
@@ -139,7 +143,7 @@ export function ComparePage() {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@postsoma-2050" />
         <meta name="twitter:title" content={`Compare: ${skills.map((s) => s.repo_name).join(" vs ")} | Agent Skills Hub`} />
-        <meta name="twitter:description" content="Side-by-side comparison of AI Agent skills, tools, and MCP servers." />
+        <meta name="twitter:description" content={t("page.compareDescription")} />
         <meta name="twitter:image" content="https://205055.xyz/og-image.png" />
         <meta name="twitter:image:alt" content="Compare Agent Skills - Agent Skills Hub" />
       </Helmet>
@@ -147,6 +151,9 @@ export function ComparePage() {
       <SiteHeader breadcrumb={[{ label: t("compare.title") }]} />
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-6">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ps-text-primary)] mb-5">
+          {t("compare.title")}
+        </h1>
         {/* Radar Charts */}
         <div className="bg-[var(--ps-bg-card)] rounded-[var(--ps-radius-card)] border border-[var(--ps-border)] p-5 mb-6">
           <h2 className="text-xs font-medium text-[var(--ps-text-muted)] uppercase tracking-wide mb-4">
@@ -177,10 +184,67 @@ export function ComparePage() {
           </div>
         </div>
 
-        {missing && <p role="status" className="mb-3 text-sm text-[var(--ps-text-secondary)]">{lang === "zh" ? "部分项目已下架，以下为仍可比较的项目。" : "Some projects are no longer listed. Showing the available projects."}</p>}
-        {/* Comparison Table */}
-        <div className="bg-[var(--ps-bg-card)] rounded-[var(--ps-radius-card)] border border-[var(--ps-border)] overflow-x-auto mb-6">
-          <table className="w-full min-w-[520px] text-sm">
+        {missing && (
+          <p role="status" className="mb-3 text-sm text-[var(--ps-text-secondary)]">
+            {t("compare.partialUnavailable")}
+          </p>
+        )}
+
+        <h2 className="sr-only">{t("compare.metric")}</h2>
+        {/* Compact-width comparison cards */}
+        <div className="md:hidden space-y-4 mb-6">
+          {skills.map((skill, skillIndex) => (
+            <section
+              key={skill.id}
+              aria-labelledby={`compare-mobile-${skill.id}`}
+              className="bg-[var(--ps-bg-card)] rounded-[var(--ps-radius-card)] border border-[var(--ps-border)] p-4"
+            >
+              <div className="flex items-center gap-2.5 pb-3 mb-2 border-b border-[var(--ps-border)]">
+                <img
+                  src={skill.author_avatar_url}
+                  alt=""
+                  className="w-7 h-7 rounded-full border border-[var(--ps-border)]"
+                />
+                <h2 id={`compare-mobile-${skill.id}`} className="min-w-0 flex-1">
+                  <Link
+                    to={`/skill/${skill.repo_full_name}`}
+                    className="block truncate text-base font-semibold text-[var(--ps-text-primary)] hover:text-[var(--ps-neon-cyan)]"
+                  >
+                    {skill.repo_name}
+                  </Link>
+                </h2>
+              </div>
+              <dl className="divide-y divide-[var(--ps-border)]">
+                {rows.map((row) => {
+                  const bestIdx = getBestIdx(row.key);
+                  const isBest = skillIndex === bestIdx;
+                  return (
+                    <div key={row.key} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2.5">
+                      <dt className="text-xs text-[var(--ps-text-secondary)]">{row.label}</dt>
+                      <dd className={`text-right text-sm tabular-nums ${isBest ? "font-semibold text-[var(--ps-neon-green)]" : "text-[var(--ps-text-primary)]"}`}>
+                        {row.render(skill)}
+                        {isBest && (
+                          <span className="ml-1.5 rounded-full bg-[var(--hover-surface)] px-2 py-0.5 text-[11px] font-semibold">
+                            {t("compare.best")}
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </section>
+          ))}
+        </div>
+
+        {/* Regular-width comparison table */}
+        <div
+          className="hidden md:block bg-[var(--ps-bg-card)] rounded-[var(--ps-radius-card)] border border-[var(--ps-border)] overflow-x-auto mb-6"
+          role="region"
+          tabIndex={0}
+          aria-label={t("compare.title")}
+        >
+          <table className="w-full min-w-[680px] text-sm">
             <thead>
               <tr className="bg-[var(--ps-bg-elevated)] border-b border-[var(--ps-border)]">
                 <th className="text-left px-4 py-3 text-xs font-medium text-[var(--ps-text-muted)] uppercase tracking-wide w-36 sticky left-0 bg-[var(--ps-bg-surface)]">
@@ -218,7 +282,7 @@ export function ComparePage() {
                       >
                         {row.render(s)}
                         {i === bestIdx && bestIdx >= 0 && (
-                          <span className="ml-1 text-[var(--ps-neon-green)] text-[10px]" aria-hidden="true">&#9650;</span>
+                          <span className="ml-1.5 text-[var(--ps-neon-green)] text-[11px]">{t("compare.best")}</span>
                         )}
                       </td>
                     ))}

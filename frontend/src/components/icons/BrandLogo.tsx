@@ -1,32 +1,43 @@
-import React from "react";
+import React, { useId } from "react";
 
 export function BrandLogo({ className = "w-6 h-6", ...props }: React.SVGProps<SVGSVGElement>) {
+  const componentId = useId().replace(/:/g, "");
+  const scopeClass = `brand-logo-${componentId}`;
+  const ids = {
+    gradLight: `${componentId}-grad-light`,
+    warmLight: `${componentId}-warm-light`,
+    amberLight: `${componentId}-amber-light`,
+    gradDark: `${componentId}-grad-dark`,
+    warmDark: `${componentId}-warm-dark`,
+    amberDark: `${componentId}-amber-dark`,
+  };
+
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 128 128"
       fill="none"
-      aria-label="Agent Skills Hub"
-      role="img"
-      className={className}
+      aria-hidden="true"
+      focusable="false"
+      className={`${scopeClass} ${className}`}
       {...props}
     >
       <defs>
         {/* Light Theme Gradients */}
-        <linearGradient id="brandLogoGradLight" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={ids.gradLight} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#8b5cf6" />
           <stop offset="40%" stopColor="#7c3aed" />
           <stop offset="75%" stopColor="#6d28d9" />
           <stop offset="100%" stopColor="#4f46e5" />
         </linearGradient>
 
-        <linearGradient id="brandLogoWarmLight" x1="0%" y1="0%" x2="100%" y2="0%">
+        <linearGradient id={ids.warmLight} x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#7c3aed" />
           <stop offset="35%" stopColor="#e11d48" />
           <stop offset="75%" stopColor="#f59e0b" />
         </linearGradient>
 
-        <radialGradient id="brandLogoAmberCoreLight" cx="50%" cy="50%" r="50%">
+        <radialGradient id={ids.amberLight} cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#ffffff" />
           <stop offset="30%" stopColor="#fef08a" />
           <stop offset="70%" stopColor="#f59e0b" />
@@ -34,20 +45,20 @@ export function BrandLogo({ className = "w-6 h-6", ...props }: React.SVGProps<SV
         </radialGradient>
 
         {/* Dark Theme Gradients */}
-        <linearGradient id="brandLogoGradDark" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={ids.gradDark} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#c084fc" />
           <stop offset="40%" stopColor="#a855f7" />
           <stop offset="75%" stopColor="#8b5cf6" />
           <stop offset="100%" stopColor="#6366f1" />
         </linearGradient>
 
-        <linearGradient id="brandLogoWarmDark" x1="0%" y1="0%" x2="100%" y2="0%">
+        <linearGradient id={ids.warmDark} x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#c084fc" />
           <stop offset="35%" stopColor="#fb7185" />
           <stop offset="75%" stopColor="#fbbf24" />
         </linearGradient>
 
-        <radialGradient id="brandLogoAmberCoreDark" cx="50%" cy="50%" r="50%">
+        <radialGradient id={ids.amberDark} cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#ffffff" />
           <stop offset="30%" stopColor="#fef08a" />
           <stop offset="70%" stopColor="#f59e0b" />
@@ -56,60 +67,72 @@ export function BrandLogo({ className = "w-6 h-6", ...props }: React.SVGProps<SV
       </defs>
 
       <style>{`
-        .ash-s-path {
-          stroke: url(#brandLogoGradLight);
+        .${scopeClass} .ash-s-path {
+          stroke: url(#${ids.gradLight});
           stroke-width: 8;
           stroke-linecap: round;
           stroke-linejoin: round;
           transition: stroke 0.2s ease;
         }
-        .ash-branch-path {
+        .${scopeClass} .ash-branch-path {
           stroke: #7c3aed;
           stroke-width: 6;
           stroke-linecap: round;
           fill: none;
         }
-        .ash-connector-line {
-          stroke: url(#brandLogoWarmLight);
+        .${scopeClass} .ash-connector-line {
+          stroke: url(#${ids.warmLight});
           stroke-width: 6.5;
           stroke-linecap: round;
         }
-        .ash-node-box {
+        .${scopeClass} .ash-node-box {
           fill: #ede9fe;
           stroke: #7c3aed;
           stroke-width: 2.2;
         }
-        .ash-amber-ring {
+        .${scopeClass} .ash-amber-ring {
           stroke: #d97706;
           stroke-width: 3.5;
           fill: #fffbeb;
         }
-        .ash-amber-core {
-          fill: url(#brandLogoAmberCoreLight);
+        .${scopeClass} .ash-amber-core {
+          fill: url(#${ids.amberLight});
         }
 
-        :root.dark .ash-s-path, html.dark .ash-s-path, .dark .ash-s-path {
-          stroke: url(#brandLogoGradDark);
+        :root.dark .${scopeClass} .ash-s-path,
+        html.dark .${scopeClass} .ash-s-path,
+        .dark .${scopeClass} .ash-s-path {
+          stroke: url(#${ids.gradDark});
           filter: drop-shadow(0 0 3px rgba(192, 132, 252, 0.65));
         }
-        :root.dark .ash-branch-path, html.dark .ash-branch-path, .dark .ash-branch-path {
+        :root.dark .${scopeClass} .ash-branch-path,
+        html.dark .${scopeClass} .ash-branch-path,
+        .dark .${scopeClass} .ash-branch-path {
           stroke: #c084fc;
         }
-        :root.dark .ash-connector-line, html.dark .ash-connector-line, .dark .ash-connector-line {
-          stroke: url(#brandLogoWarmDark);
+        :root.dark .${scopeClass} .ash-connector-line,
+        html.dark .${scopeClass} .ash-connector-line,
+        .dark .${scopeClass} .ash-connector-line {
+          stroke: url(#${ids.warmDark});
         }
-        :root.dark .ash-node-box, html.dark .ash-node-box, .dark .ash-node-box {
+        :root.dark .${scopeClass} .ash-node-box,
+        html.dark .${scopeClass} .ash-node-box,
+        .dark .${scopeClass} .ash-node-box {
           fill: #2e1065;
           stroke: #c084fc;
           stroke-width: 2;
         }
-        :root.dark .ash-amber-ring, html.dark .ash-amber-ring, .dark .ash-amber-ring {
+        :root.dark .${scopeClass} .ash-amber-ring,
+        html.dark .${scopeClass} .ash-amber-ring,
+        .dark .${scopeClass} .ash-amber-ring {
           stroke: #fbbf24;
           fill: #1c1917;
           filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.85));
         }
-        :root.dark .ash-amber-core, html.dark .ash-amber-core, .dark .ash-amber-core {
-          fill: url(#brandLogoAmberCoreDark);
+        :root.dark .${scopeClass} .ash-amber-core,
+        html.dark .${scopeClass} .ash-amber-core,
+        .dark .${scopeClass} .ash-amber-core {
+          fill: url(#${ids.amberDark});
         }
       `}</style>
 

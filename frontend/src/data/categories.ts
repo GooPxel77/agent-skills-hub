@@ -92,3 +92,22 @@ export const CATEGORY_GUIDE_MAP: Record<string, CategoryMeta> = {
     sort_order: 6,
   },
 };
+
+const CATEGORY_LABELS: Record<string, { zh: string; en: string }> = {
+  "prompt-library": { zh: "Prompt 库", en: "Prompt Library" },
+  "ai-coding-assistant": { zh: "AI 编程助手", en: "AI Coding Assistant" },
+  "youmind-plugin": { zh: "Youmind 插件", en: "Youmind Plugin" },
+  education: { zh: "教育", en: "Education" },
+  uncategorized: { zh: "未分类", en: "Uncategorized" },
+};
+
+export function getCategoryLabel(category: string, lang: "zh" | "en"): string {
+  const meta = CATEGORY_GUIDE_MAP[category];
+  if (meta) return lang === "zh" ? meta.title_zh : meta.title_en;
+  const label = CATEGORY_LABELS[category];
+  if (label) return lang === "zh" ? label.zh : label.en;
+  return category
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}

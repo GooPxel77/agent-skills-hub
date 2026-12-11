@@ -164,7 +164,7 @@
   --accent-cyan:      #03689d;
   --accent-violet:    #4f46e5;
   --accent-green:     #13783b;
-  --accent-amber:     #d97706;
+  --accent-amber:     #a15800;
   --accent-pink:      #be123c;
 
   /* Shadows */
@@ -306,7 +306,7 @@ body {
   align-items: center;
   padding: 2px 8px;
   border-radius: var(--ps-radius-btn);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
@@ -499,5 +499,10 @@ select option { background: var(--ps-bg-base); color: var(--ps-text-primary); }
 }
 .ps-btn { min-height: 44px; }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

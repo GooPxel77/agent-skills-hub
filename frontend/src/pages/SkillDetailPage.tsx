@@ -14,6 +14,7 @@ import { FavoriteButton } from "../components/FavoriteButton";
 import { CompareButton } from "../components/CompareButton";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
+import { getCategoryLabel } from "../data/categories";
 import type { SkillDetail } from "../types/skill";
 
 export function SkillDetailPage() {
@@ -21,7 +22,8 @@ export function SkillDetailPage() {
   const { id, owner, repo } = useParams<{ id?: string; owner?: string; repo?: string }>();
   const [detail, setDetail] = useState<SkillDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -44,28 +46,28 @@ export function SkillDetailPage() {
       }
 
       setLoading(true);
-      setError(null);
+      setError(false);
       fetchPromise
         .then((res) => { if (!cancelled) setDetail(res); })
-        .catch((err: unknown) => {
-          if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load skill");
+        .catch(() => {
+          if (!cancelled) setError(true);
         })
         .finally(() => { if (!cancelled) setLoading(false); });
     });
     return () => { cancelled = true; };
-  }, [id, owner, repo]);
+  }, [id, owner, repo, attempt]);
 
 
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col">
         <SiteHeader breadcrumb={[{ label: "..." }]} />
-        <div className="flex-1 flex items-center justify-center py-32">
+        <main className="flex-1 flex items-center justify-center py-32" role="status" aria-label={t("detail.loading")}>
           <div className="text-center">
             <div className="w-8 h-8 border-2 border-[var(--ps-neon-cyan)] border-t-transparent rounded-full animate-spin mx-auto" />
             <p className="text-sm text-[var(--ps-text-muted)] mt-3">{t("detail.loading")}</p>
           </div>
-        </div>
+        </main>
         <SiteFooter />
       </div>
     );
@@ -74,13 +76,20 @@ export function SkillDetailPage() {
   if (error || !detail) {
     return (
       <div className="min-h-screen flex flex-col">
-        <SiteHeader breadcrumb={[{ label: "Error" }]} />
-        <div className="flex-1 flex items-center justify-center py-32 px-4">
+        <SiteHeader breadcrumb={[{ label: lang === "zh" ? "错误" : "Error" }]} />
+        <main className="flex-1 flex items-center justify-center py-32 px-4">
           <div className="text-center">
             <svg className="w-12 h-12 text-[var(--ps-text-muted)] mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
             </svg>
-            <h2 className="text-lg font-medium text-[var(--ps-text-primary)]">{error || "Skill not found"}</h2>
+            <h1 className="text-lg font-medium text-[var(--ps-text-primary)]">
+              {error ? (lang === "zh" ? "暂时无法加载此技能" : "Unable to load this skill") : (lang === "zh" ? "找不到此技能" : "Skill not found")}
+            </h1>
+            {error && (
+              <button type="button" className="ps-btn mt-4" onClick={() => setAttempt((value) => value + 1)}>
+                {t("common.retry")}
+              </button>
+            )}
             <Link to="/" className="mt-4 inline-flex items-center gap-1.5 text-sm text-[var(--ps-neon-cyan)] hover:underline">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -88,7 +97,7 @@ export function SkillDetailPage() {
               {t("detail.backToHome")}
             </Link>
           </div>
-        </div>
+        </main>
         <SiteFooter />
       </div>
     );
@@ -96,7 +105,9 @@ export function SkillDetailPage() {
 
   const ogDescription = detail.description
     ? detail.description.slice(0, 160)
-    : `${detail.repo_name} - ${detail.category} skill with ${detail.stars} stars`;
+    : lang === "zh"
+      ? `${detail.repo_name} · ${getCategoryLabel(detail.category, lang)} · ${detail.stars.toLocaleString()} 个 GitHub 星标`
+      : `${detail.repo_name} · ${getCategoryLabel(detail.category, lang)} · ${detail.stars.toLocaleString()} GitHub stars`;
 
   return (
     <div className="min-h-screen">
@@ -171,7 +182,7 @@ export function SkillDetailPage() {
           {/* Metadata Badges */}
           <div className="flex flex-wrap gap-2 mb-5">
             <span className="px-2.5 py-1 text-xs rounded-full bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)] border border-[var(--ps-border-glow)] font-medium">
-              {detail.category}
+              {getCategoryLabel(detail.category, lang)}
             </span>
             {detail.project_type !== detail.category && <ProjectTypeBadge type={detail.project_type} />}
             {detail.language && (
@@ -215,9 +226,9 @@ export function SkillDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           {/* Stats Card */}
           <div className="bg-[var(--ps-bg-card)] rounded-[var(--ps-radius-card)] border border-[var(--ps-border)] p-5">
-            <h3 className="text-xs font-medium text-[var(--ps-text-muted)] uppercase tracking-wide mb-4">
+            <h2 className="text-xs font-medium text-[var(--ps-text-muted)] uppercase tracking-wide mb-4">
               {t("detail.stats")}
-            </h3>
+            </h2>
             <dl className="divide-y divide-[var(--ps-border)]">
               {[
                 { label: t("detail.stars"), value: detail.stars.toLocaleString(), icon: "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z", color: "text-amber-400" },
@@ -240,9 +251,9 @@ export function SkillDetailPage() {
 
           {/* Quality Radar Card */}
           <div className="bg-[var(--ps-bg-card)] rounded-[var(--ps-radius-card)] border border-[var(--ps-border)] p-5">
-            <h3 className="text-xs font-medium text-[var(--ps-text-muted)] uppercase tracking-wide mb-4">
+            <h2 className="text-xs font-medium text-[var(--ps-text-muted)] uppercase tracking-wide mb-4">
               {t("detail.qualityAnalysis")}
-            </h3>
+            </h2>
             <div className="flex justify-center mb-4">
               <QualityRadar
                 completeness={detail.quality_completeness}
@@ -283,9 +294,9 @@ export function SkillDetailPage() {
         {/* Compatible Skills */}
         {detail.compatible_skills && detail.compatible_skills.length > 0 && (
           <div className="bg-[var(--ps-bg-card)] rounded-[var(--ps-radius-card)] border border-[var(--ps-border)] p-5 mb-6">
-            <h3 className="text-xs font-medium text-[var(--ps-text-muted)] uppercase tracking-wide mb-4">
+            <h2 className="text-xs font-medium text-[var(--ps-text-muted)] uppercase tracking-wide mb-4">
               {t("detail.compatibleSkills")}
-            </h3>
+            </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {detail.compatible_skills.map((cs) => (
                 <Link

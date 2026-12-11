@@ -166,7 +166,7 @@ export function PicksSection() {
   const { t, lang } = useI18n();
 
   return (
-    <section id="picks" className="mb-10">
+    <section className="mb-10">
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
         <div>
@@ -185,7 +185,7 @@ export function PicksSection() {
 
         <span className="text-xs font-mono text-[var(--ps-neon-cyan)] self-start sm:self-auto flex items-center gap-1.5">
           <RiSparklingLine className="w-3.5 h-3.5" />
-          <span>Top 3 Autonomous Agents Focus</span>
+          <span>{t("picks.focusTopAgents")}</span>
         </span>
       </div>
 
@@ -204,7 +204,7 @@ export function PicksSection() {
                 {/* Header Row: Status Badge + Reuse Score */}
                 <div className="flex items-center justify-between gap-2 mb-3.5">
                   <span
-                    className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wide select-none"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide select-none"
                     style={{ color: "var(--text-secondary)" }}
                     title={meta.tooltip}
                   >
@@ -217,7 +217,7 @@ export function PicksSection() {
 
                   <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[var(--ps-bg-elevated)] border border-[var(--ps-border)] text-[11px] font-mono font-medium text-[var(--ps-text-secondary)]">
                     <span className="text-[var(--ps-text-primary)] font-bold">{pick.reuseScore}</span>
-                    <span className="text-[10px] text-[var(--ps-text-muted)] font-sans">
+                    <span className="text-[11px] text-[var(--ps-text-muted)] font-sans">
                       {t("picks.reuseScore")}
                     </span>
                   </span>
@@ -261,7 +261,7 @@ export function PicksSection() {
                 </div>
 
                 {/* Tags & Stars Row */}
-                <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--ps-text-muted)] mb-4">
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--ps-text-muted)] mb-4">
                   {pick.tags.slice(0, 3).map((tag) => (
                     <span
                       key={tag}
@@ -283,7 +283,7 @@ export function PicksSection() {
                   href={pick.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-10 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--ps-bg-elevated)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] hover:text-[var(--ps-neon-cyan)] text-[var(--ps-text-primary)] transition-all flex-1"
+                  className="min-h-11 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--ps-bg-elevated)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)] hover:text-[var(--ps-neon-cyan)] text-[var(--ps-text-primary)] transition-all flex-1"
                 >
                   <RiGitRepositoryLine className="w-3.5 h-3.5" />
                   <span>{lang === "zh" ? "源码仓库" : "GitHub Repo"}</span>
@@ -291,7 +291,7 @@ export function PicksSection() {
 
                 <Link
                   to={`/skill/${pick.detailSlug}`}
-                  className="min-h-10 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)] border border-[var(--ps-border-glow)] hover:bg-[var(--ps-neon-cyan)] hover:text-[var(--ps-on-selected)] transition-all flex-1"
+                  className="min-h-11 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)] border border-[var(--ps-border-glow)] hover:bg-[var(--ps-neon-cyan)] hover:text-[var(--ps-on-selected)] transition-all flex-1"
                 >
                   <span>{lang === "zh" ? "技能详情" : "Skill Detail"}</span>
                   <RiExternalLinkLine className="w-3 h-3 opacity-70" />

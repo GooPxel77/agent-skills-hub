@@ -47,7 +47,7 @@ export function useUrlParams() {
           next.set("tab", newTab);
         }
         return next;
-      }, { replace: true });
+      });
     },
     [setSearchParams],
   );

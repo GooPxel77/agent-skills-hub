@@ -306,7 +306,7 @@ export function ScenarioWorkflows() {
                     </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--ps-bg-elevated)] border border-[var(--ps-border)] text-[10px] font-mono text-[var(--ps-neon-cyan)] shrink-0">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--ps-bg-elevated)] border border-[var(--ps-border)] text-[11px] font-mono text-[var(--ps-neon-cyan)] shrink-0">
                     <RiCommandLine className="w-2.5 h-2.5" />
                     {recipe.environment.split("/")[0].trim()}
                   </span>
@@ -314,14 +314,14 @@ export function ScenarioWorkflows() {
 
                 {/* Compact Single-Line Toolchain Flow */}
                 <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-1.5 my-1">
-                  <span className="text-[10px] font-semibold text-[var(--ps-text-muted)] uppercase tracking-wider shrink-0 mr-0.5">
+                  <span className="text-[11px] font-semibold text-[var(--ps-text-muted)] uppercase tracking-wider shrink-0 mr-0.5">
                     Flow:
                   </span>
                   {recipe.tools.map((tool, idx) => (
                     <div key={tool.slug} className="flex items-center gap-1 shrink-0">
                       <Link
                         to={`/skill/${tool.slug}`}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--ps-bg-elevated)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)]/50 hover:text-[var(--ps-neon-cyan)] text-[11px] font-medium text-[var(--ps-text-primary)] transition-colors"
+                        className="min-h-11 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[var(--ps-bg-elevated)] border border-[var(--ps-border)] hover:border-[var(--ps-neon-cyan)]/50 hover:text-[var(--ps-neon-cyan)] text-[11px] font-medium text-[var(--ps-text-primary)] transition-colors"
                         title={`${tool.name} — ${lang === "zh" ? tool.role_zh : tool.role_en}`}
                       >
                         <span>{tool.name}</span>
@@ -348,7 +348,7 @@ export function ScenarioWorkflows() {
                 <button
                   type="button"
                   onClick={() => handleCopy(recipe.id, recipe.snippet)}
-                  className="min-h-10 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)] hover:bg-[var(--ps-neon-cyan)] hover:text-[var(--ps-on-selected)] border border-[var(--ps-border-glow)] transition-all cursor-pointer shrink-0 self-end sm:self-auto"
+                  className="min-h-11 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)] hover:bg-[var(--ps-neon-cyan)] hover:text-[var(--ps-on-selected)] border border-[var(--ps-border-glow)] transition-all cursor-pointer shrink-0 self-end sm:self-auto"
                 >
                   {isCopied ? (
                     <>

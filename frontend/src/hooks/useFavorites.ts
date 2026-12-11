@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/authStore";
 import { supabase } from "../lib/supabase";
 
 const STORAGE_KEY = "ash_favorites";

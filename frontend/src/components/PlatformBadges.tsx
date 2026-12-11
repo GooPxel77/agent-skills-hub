@@ -43,7 +43,7 @@ export function PlatformBadges({ platforms, max = 4, exclude = [] }: Props) {
         return (
           <span
             key={p}
-            className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium rounded"
+            className="inline-flex items-center px-1.5 py-0.5 text-[11px] font-medium rounded"
             style={{ border: `1px solid ${config.borderColor}`, background: config.bgColor, color: config.textColor }}
           >
             {config.label}
@@ -51,7 +51,7 @@ export function PlatformBadges({ platforms, max = 4, exclude = [] }: Props) {
         );
       })}
       {remaining > 0 && (
-        <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] rounded"
+        <span className="inline-flex items-center px-1.5 py-0.5 text-[11px] rounded"
           style={{ color: 'var(--ps-text-muted)', background: 'var(--ps-bg-elevated)' }}>
           +{remaining}
         </span>

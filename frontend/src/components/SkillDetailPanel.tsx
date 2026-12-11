@@ -17,7 +17,7 @@ interface Props {
 }
 
 export function SkillDetailPanel({ skill, onClose, onNavigateSkill }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [detail, setDetail] = useState<SkillDetail | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -70,7 +70,7 @@ export function SkillDetailPanel({ skill, onClose, onNavigateSkill }: Props) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close panel"
+            aria-label={lang === "zh" ? "关闭详情面板" : "Close details"}
             className="min-w-11 min-h-11 flex items-center justify-center rounded-lg transition-all cursor-pointer"
             style={{ color: 'var(--ps-text-muted)', background: 'var(--ps-bg-elevated)', border: '1px solid var(--ps-border)' }}
             onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--ps-border-glow)'; e.currentTarget.style.color = 'var(--ps-neon-cyan)'; }}
@@ -99,9 +99,9 @@ export function SkillDetailPanel({ skill, onClose, onNavigateSkill }: Props) {
           {/* Platforms */}
           {data.platforms && data.platforms !== "[]" && (
             <div>
-              <h4 className="text-xs font-medium uppercase tracking-wide mb-2" style={{ color: 'var(--ps-neon-cyan)' }}>
+              <h3 className="text-xs font-medium uppercase tracking-wide mb-2" style={{ color: 'var(--ps-neon-cyan)' }}>
                 {t("explore.platform")}
-              </h4>
+              </h3>
               <PlatformBadges platforms={data.platforms} max={8} />
             </div>
           )}
@@ -117,16 +117,16 @@ export function SkillDetailPanel({ skill, onClose, onNavigateSkill }: Props) {
               <div key={stat.label} className="rounded-lg p-3 text-center" style={{ background: 'var(--ps-bg-elevated)' }}>
                 <stat.Icon className="w-4 h-4 mx-auto mb-1" style={{ color: 'var(--ps-text-muted)' }} />
                 <div className="text-sm font-bold" style={{ color: 'var(--ps-text-primary)' }}>{stat.value}</div>
-                <div className="text-[10px]" style={{ color: 'var(--ps-text-muted)' }}>{stat.label}</div>
+                <div className="text-[11px]" style={{ color: 'var(--ps-text-muted)' }}>{stat.label}</div>
               </div>
             ))}
           </div>
 
           {/* Quality Radar */}
           <div>
-            <h4 className="text-xs font-medium uppercase tracking-wide mb-3" style={{ color: 'var(--ps-neon-cyan)' }}>
+            <h3 className="text-xs font-medium uppercase tracking-wide mb-3" style={{ color: 'var(--ps-neon-cyan)' }}>
               {t("detail.qualityAnalysis")}
-            </h4>
+            </h3>
             <div className="rounded-xl p-4 flex justify-center" style={{ background: 'var(--ps-bg-elevated)' }}>
               <QualityRadar
                 completeness={data.quality_completeness}
@@ -142,9 +142,9 @@ export function SkillDetailPanel({ skill, onClose, onNavigateSkill }: Props) {
 
           {/* Quality Score Breakdown */}
           <div>
-            <h4 className="text-xs font-medium uppercase tracking-wide mb-3" style={{ color: 'var(--ps-neon-cyan)' }}>
+            <h3 className="text-xs font-medium uppercase tracking-wide mb-3" style={{ color: 'var(--ps-neon-cyan)' }}>
               {t("detail.scoreBreakdown")}
-            </h4>
+            </h3>
             <div className="space-y-2">
               {[
                 { label: t("detail.completeness"), value: data.quality_completeness },
@@ -178,9 +178,9 @@ export function SkillDetailPanel({ skill, onClose, onNavigateSkill }: Props) {
             </div>
           ) : detail?.compatible_skills && detail.compatible_skills.length > 0 ? (
             <div>
-              <h4 className="text-xs font-medium uppercase tracking-wide mb-3" style={{ color: 'var(--ps-neon-cyan)' }}>
+              <h3 className="text-xs font-medium uppercase tracking-wide mb-3" style={{ color: 'var(--ps-neon-cyan)' }}>
                 {t("detail.compatibleSkills")}
-              </h4>
+              </h3>
               <div className="space-y-2">
                 {detail.compatible_skills.map((cs) => (
                   <button

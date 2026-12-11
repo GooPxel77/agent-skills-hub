@@ -7,13 +7,13 @@ import { useI18n } from "../i18n/I18nContext";
 import type { TransKey } from "../i18n/translations";
 
 export function SubmitSkill() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
 
   return (
     <section className="mt-10 mb-4 space-y-4">
       <div className="ps-card p-5 sm:p-6">
-        <SkillForm t={t} navigate={navigate} />
+        <SkillForm t={t} lang={lang} navigate={navigate} />
       </div>
       {/* 
       <div className="ps-card p-5 sm:p-6">
@@ -28,7 +28,11 @@ export function SubmitSkill() {
 }
 
 /* ── Skill Submission Form ── */
-function SkillForm({ t, navigate }: { t: (key: TransKey) => string; navigate: ReturnType<typeof useNavigate> }) {
+function SkillForm({ t, lang, navigate }: {
+  t: (key: TransKey) => string;
+  lang: "en" | "zh";
+  navigate: ReturnType<typeof useNavigate>;
+}) {
   const [url, setUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{ status: string; message: string; skill_id?: number } | null>(null);
@@ -73,7 +77,7 @@ function SkillForm({ t, navigate }: { t: (key: TransKey) => string; navigate: Re
           onChange={(e) => { setUrl(e.target.value); setResult(null); }}
           placeholder="https://github.com/owner/repo"
           className="ps-input flex-1"
-          aria-label="GitHub repository URL"
+          aria-label={lang === "zh" ? "GitHub 仓库链接" : "GitHub repository URL"}
         />
         <button
           type="submit"
@@ -263,7 +267,7 @@ export function WorkflowForm({ t }: { t: (key: TransKey) => string }) {
           <label className="text-xs font-medium" style={{ color: 'var(--ps-text-muted)' }}>{t("submit.workflowSteps")}</label>
           {steps.map((step, idx) => (
             <div key={idx} className="flex items-start gap-2">
-              <span className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 mt-2.5"
+              <span className="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 mt-2.5"
                 style={{ background: 'rgba(168, 85, 247, 0.1)', color: 'var(--ps-neon-purple)', border: '1px solid rgba(168, 85, 247, 0.2)' }}>
                 {idx + 1}
               </span>

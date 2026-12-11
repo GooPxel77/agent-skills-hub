@@ -3,10 +3,11 @@ import { RiExternalLinkLine } from "@remixicon/react";
 import { useI18n } from "../i18n/I18nContext";
 import type { Skill } from "../types/skill";
 import { isNew, timeAgo } from "../utils/time";
-import { getTier } from "./ScoreBadge";
 import { ScoreBadge } from "./ScoreBadge";
 import { CompareButton } from "./CompareButton";
 import { FavoriteButton } from "./FavoriteButton";
+import { getCategoryLabel } from "../data/categories";
+import { getTier } from "../utils/scores";
 
 interface Props {
   skills: Skill[];
@@ -19,7 +20,7 @@ export function SkillTable({ skills }: Props) {
 
   return (
     <div className="relative overflow-x-auto ps-card border border-[var(--ps-border)] rounded-[var(--ps-radius-card)]">
-      <table className="w-full text-sm">
+      <table className="w-full min-w-[560px] text-sm">
         <thead>
           <tr className="border-b border-[var(--ps-border)] text-left text-[var(--ps-text-secondary)]">
             <th className="px-4 py-3 font-medium">{t("table.score")}</th>
@@ -54,19 +55,19 @@ export function SkillTable({ skills }: Props) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${skill.repo_name} GitHub`}
-                      className="text-[var(--ps-text-muted)] hover:text-[var(--ps-neon-cyan)] transition-colors p-1"
+                      className="min-w-7 min-h-7 inline-flex items-center justify-center text-[var(--ps-text-muted)] hover:text-[var(--ps-neon-cyan)] transition-colors p-1"
                     >
                       <RiExternalLinkLine className="w-3.5 h-3.5" />
                     </a>
                     {isNew(skill.first_seen) && (
-                      <span className="ps-badge ps-badge-new text-[10px]">NEW</span>
+                      <span className="ps-badge ps-badge-new text-[11px]">{t("badge.new")}</span>
                     )}
                   </div>
                   <div className="text-xs text-[var(--ps-text-muted)] mt-0.5">{skill.author_name}</div>
                 </td>
                 <td className="px-4 py-3 hidden md:table-cell">
                   <span className="ps-badge text-xs">
-                    {skill.category}
+                    {getCategoryLabel(skill.category, lang)}
                   </span>
                 </td>
                 <td className="px-4 py-3 hidden lg:table-cell">
@@ -80,17 +81,17 @@ export function SkillTable({ skills }: Props) {
                       />
                     </div>
                     <span className="text-xs text-[var(--ps-text-secondary)] tabular-nums w-6">{Math.round(skill.quality_score)}</span>
-                    <span className="text-[9px] font-bold text-[var(--ps-text-muted)]">{getTier(skill.quality_score)}</span>
+                    <span className="text-[11px] font-bold text-[var(--ps-text-muted)]">{getTier(skill.quality_score)}</span>
                   </div>
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums text-[var(--ps-text-primary)]">{skill.stars.toLocaleString()}</td>
                 <td className="px-4 py-3 text-right hidden sm:table-cell">
                   {skill.star_momentum >= 0.05 ? (
-                    <span className="ps-badge ps-badge-new gap-0.5 text-[10px] font-semibold">
+                    <span className="ps-badge ps-badge-new gap-0.5 text-[11px] font-semibold">
                       <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 15l7-7 7 7" />
                       </svg>
-                      HOT
+                      {lang === "zh" ? "热门" : "HOT"}
                     </span>
                   ) : skill.star_momentum > 0 ? (
                     <span className="text-[var(--ps-neon-cyan)]">

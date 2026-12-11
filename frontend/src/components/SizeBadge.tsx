@@ -1,4 +1,5 @@
 import { RiBox3Line } from "@remixicon/react";
+import { useI18n } from "../i18n/I18nContext";
 
 interface Props {
   sizeCategory: string;
@@ -7,28 +8,32 @@ interface Props {
 
 const SIZE_CONFIG: Record<
   string,
-  { label: string; borderColor: string; bgColor: string; textColor: string }
+  { label_zh: string; label_en: string; borderColor: string; bgColor: string; textColor: string }
 > = {
   micro: {
-    label: "Micro",
+    label_zh: "微型",
+    label_en: "Micro",
     borderColor: "rgba(34, 211, 238, 0.3)",
     bgColor: "rgba(34, 211, 238, 0.08)",
     textColor: "var(--ps-neon-green)",
   },
   small: {
-    label: "Small",
+    label_zh: "小型",
+    label_en: "Small",
     borderColor: "rgba(0, 240, 255, 0.3)",
     bgColor: "rgba(0, 240, 255, 0.08)",
     textColor: "var(--ps-neon-cyan)",
   },
   medium: {
-    label: "Medium",
+    label_zh: "中型",
+    label_en: "Medium",
     borderColor: "rgba(245, 158, 11, 0.3)",
     bgColor: "rgba(245, 158, 11, 0.08)",
     textColor: "var(--ps-neon-amber)",
   },
   large: {
-    label: "Large",
+    label_zh: "大型",
+    label_en: "Large",
     borderColor: "rgba(236, 72, 153, 0.3)",
     bgColor: "rgba(236, 72, 153, 0.08)",
     textColor: "var(--ps-neon-pink)",
@@ -41,6 +46,7 @@ function formatSize(kb: number): string {
 }
 
 export function SizeBadge({ sizeCategory, sizeKb }: Props) {
+  const { lang } = useI18n();
   const config = SIZE_CONFIG[sizeCategory];
   if (!config) return null;
 
@@ -55,7 +61,7 @@ export function SizeBadge({ sizeCategory, sizeKb }: Props) {
       title={sizeKb ? formatSize(sizeKb) : undefined}
     >
       <RiBox3Line className="w-3 h-3" />
-      {config.label}
+      {lang === "zh" ? config.label_zh : config.label_en}
     </span>
   );
 }

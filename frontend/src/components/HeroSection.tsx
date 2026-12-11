@@ -151,7 +151,7 @@ export function HeroSection({ onSearch }: Props) {
                 setResults([]);
                 setShowDropdown(false);
               }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg cursor-pointer z-10 text-[var(--ps-text-muted)] hover:text-[var(--ps-neon-cyan)] transition-colors"
+              className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg cursor-pointer z-10 text-[var(--ps-text-muted)] hover:text-[var(--ps-neon-cyan)] transition-colors"
               aria-label={t("search.clear")}
             >
               <RiCloseLine className="w-5 h-5" />
@@ -170,8 +170,9 @@ export function HeroSection({ onSearch }: Props) {
               }}
             >
               {searching && (
-                <div className="px-4 py-4 text-center">
+                <div className="px-4 py-4 text-center" role="status">
                   <div className="w-5 h-5 border-2 rounded-full animate-spin mx-auto border-[var(--ps-neon-cyan)] border-t-transparent" />
+                  <span className="sr-only">{t("detail.loading")}</span>
                 </div>
               )}
               {!searching && results.length > 0 && (
@@ -243,7 +244,7 @@ export function HeroSection({ onSearch }: Props) {
               type="button"
               key={tag.query}
               onClick={() => onSearch(tag.query)}
-              className="min-h-8 px-3 py-1 rounded-full border border-[var(--ps-border)] bg-[var(--ps-bg-card)] hover:border-[var(--ps-neon-cyan)]/40 hover:text-[var(--ps-neon-cyan)] text-[var(--ps-text-secondary)] transition-colors cursor-pointer"
+              className="min-h-11 px-3 py-1 rounded-full border border-[var(--ps-border)] bg-[var(--ps-bg-card)] hover:border-[var(--ps-neon-cyan)]/40 hover:text-[var(--ps-neon-cyan)] text-[var(--ps-text-secondary)] transition-colors cursor-pointer"
             >
               {tag.label}
             </button>

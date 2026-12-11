@@ -8,27 +8,30 @@ import { Pagination } from "../components/Pagination";
 import { SiteHeader } from "../components/SiteHeader";
 import { SiteFooter } from "../components/SiteFooter";
 import { useI18n } from "../i18n/I18nContext";
+import { getCategoryLabel } from "../data/categories";
 import type { PaginatedSkills, Skill } from "../types/skill";
 
-const CATEGORY_LABELS: Record<string, string> = {
-  "mcp-server": "MCP Server",
-  "claude-skill": "Claude Skill",
-  "codex-skill": "Codex Skill",
-  "agent-tool": "Agent Tool",
-  "prompt-library": "Prompt Library",
-  "ai-coding-assistant": "AI Coding Assistant",
-  uncategorized: "AI Tool",
-};
-
-const ALL_CATEGORIES = Object.keys(CATEGORY_LABELS);
+const ALL_CATEGORIES = [
+  "mcp-server",
+  "claude-skill",
+  "agent-tool",
+  "ai-skill",
+  "codex-skill",
+  "llm-plugin",
+  "prompt-library",
+  "ai-coding-assistant",
+  "youmind-plugin",
+  "education",
+  "uncategorized",
+];
 
 export function CategoryPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { lang } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [data, setData] = useState<PaginatedSkills | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const [retryCount, setRetryCount] = useState(0);
   const rawPage = Number(searchParams.get("page"));
@@ -42,7 +45,7 @@ export function CategoryPage() {
     }, { replace });
   }, [setSearchParams]);
 
-  const catLabel = CATEGORY_LABELS[slug || ""] || slug || "AI Tool";
+  const catLabel = getCategoryLabel(slug || "", lang);
 
   useEffect(() => {
     if (!slug) return;
@@ -51,7 +54,7 @@ export function CategoryPage() {
     Promise.resolve().then(async () => {
       if (cancelled) return;
       setLoading(true);
-      setError(null);
+      setError(false);
       try {
         const res = await fetchSkills({
           category: slug,
@@ -65,10 +68,10 @@ export function CategoryPage() {
           if (validPage !== page) setPage(validPage, true);
           setData(res);
         }
-      } catch (err: unknown) {
+      } catch {
         if (!cancelled) {
           setData(null);
-          setError(err instanceof Error ? err.message : "Failed to load category");
+          setError(true);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -84,8 +87,12 @@ export function CategoryPage() {
     [navigate],
   );
 
-  const title = `Best ${catLabel} Tools - Open Source Agent Skills | Agent Skills Hub`;
-  const description = `Discover the top open-source ${catLabel} tools. Browse by stars, quality, and compatibility on Agent Skills Hub.`;
+  const title = lang === "zh"
+    ? `精选 ${catLabel} - 开源 Agent 技能 | Agent Skills Hub`
+    : `Best ${catLabel} - Open Source Agent Skills | Agent Skills Hub`;
+  const description = lang === "zh"
+    ? `浏览按 GitHub 星标、文档质量与兼容性排序的 ${catLabel} 开源项目。`
+    : `Discover top open-source projects in ${catLabel}. Browse by stars, documentation quality, and compatibility on Agent Skills Hub.`;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -118,16 +125,16 @@ export function CategoryPage() {
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
         <h1 className="text-2xl sm:text-3xl font-bold text-[var(--ps-text-primary)] mb-2">
-          {catLabel} Tools
+          {lang === "zh" ? `精选 ${catLabel}` : `Best in ${catLabel}`}
         </h1>
         <p className="text-sm sm:text-base text-[var(--ps-text-secondary)] mb-6">
           {data?.total
             ? lang === "zh"
-              ? `共收录 ${data.total.toLocaleString()} 个开源 ${catLabel} 工具，按 GitHub Stars 排序`
-              : `${data.total.toLocaleString()} open-source ${catLabel.toLowerCase()} tools ranked by stars`
+              ? `共收录 ${data.total.toLocaleString()} 个开源 ${catLabel} 工具，按 GitHub 星标排序`
+              : `${data.total.toLocaleString()} open-source projects in ${catLabel}, ranked by GitHub stars`
             : lang === "zh"
               ? `正在加载 ${catLabel} 工具...`
-              : `Loading ${catLabel.toLowerCase()} tools...`}
+              : `Loading projects in ${catLabel}...`}
         </p>
 
         {/* Other category links */}
@@ -138,30 +145,29 @@ export function CategoryPage() {
               to={`/category/${c}`}
               className="min-h-11 inline-flex items-center px-3.5 py-1.5 text-sm rounded-full border border-[var(--ps-border)] bg-[var(--ps-bg-elevated)] text-[var(--ps-text-secondary)] hover:border-[var(--ps-border-glow)] hover:text-[var(--ps-neon-cyan)] transition-colors"
             >
-              {CATEGORY_LABELS[c]}
+              {getCategoryLabel(c, lang)}
             </Link>
           ))}
         </div>
 
         {/* Skills grid */}
+        <h2 className="sr-only">{lang === "zh" ? "分类项目" : "Category projects"}</h2>
         {loading ? (
           <SkeletonCards count={12} />
         ) : error ? (
           <div role="alert" className="p-6 rounded-xl border border-[var(--ps-border)] bg-[var(--ps-bg-card)] text-center space-y-3">
-            <p className="text-sm text-[var(--ps-neon-pink)]">{error}</p>
+            <p className="text-sm text-[var(--ps-neon-pink)]">{t("explore.loadError")}</p>
             <button type="button" onClick={() => setRetryCount((c) => c + 1)} className="ps-btn text-sm">
-              {lang === "zh" ? "重试" : "Try again"}
+              {t("common.retry")}
             </button>
           </div>
         ) : data?.items?.length ? (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="flex flex-wrap justify-center items-stretch gap-4">
               {data.items.map((skill: Skill) => (
-                <SkillCard
-                  key={skill.id}
-                  skill={skill}
-                  onShowDetail={handleShowDetail}
-                />
+                <div key={skill.id} className="w-full md:w-[calc(50%_-_0.5rem)] lg:w-[calc(33.333%_-_0.667rem)]">
+                  <SkillCard skill={skill} onShowDetail={handleShowDetail} />
+                </div>
               ))}
             </div>
             {data.total_pages > 1 && (

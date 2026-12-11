@@ -1,35 +1,12 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { translations, type Lang, type TransKey } from "./translations";
+import { createContext, useContext } from "react";
+import type { Lang, TransKey } from "./translations";
 
-interface I18nCtx {
+export interface I18nCtx {
   lang: Lang;
   setLang: (l: Lang) => void;
   t: (key: TransKey) => string;
 }
 
-const Ctx = createContext<I18nCtx>(null!);
+export const I18nContext = createContext<I18nCtx>(null!);
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>(() => {
-    return (localStorage.getItem("lang") as Lang) || "en";
-  });
-
-  useEffect(() => {
-    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
-  }, [lang]);
-
-  const switchLang = (l: Lang) => {
-    setLang(l);
-    localStorage.setItem("lang", l);
-  };
-
-  const t = (key: TransKey) => translations[lang][key] || key;
-
-  return (
-    <Ctx.Provider value={{ lang, setLang: switchLang, t }}>
-      {children}
-    </Ctx.Provider>
-  );
-}
-
-export const useI18n = () => useContext(Ctx);
+export const useI18n = () => useContext(I18nContext);

@@ -1,6 +1,8 @@
+import { useId } from "react";
 import { useI18n } from "../i18n/I18nContext";
+import { getCategoryLabel } from "../data/categories";
 import type { CategoryCount, SkillsQueryParams } from "../types/skill";
-import { getScoreColor } from "./ScoreBadge";
+import { getScoreColor } from "../utils/scores";
 
 interface Props {
   params: SkillsQueryParams;
@@ -18,7 +20,22 @@ const STAR_PRESETS = [
 ];
 
 export function FilterSidebar({ params, onUpdate, categories }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const filterId = useId().replace(/:/g, "");
+  const sizeLabels: Record<string, string> = {
+    micro: t("filter.sizeMicro"),
+    small: t("filter.sizeSmall"),
+    medium: t("filter.sizeMedium"),
+    large: t("filter.sizeLarge"),
+  };
+  const platformLabels: Record<string, string> = {
+    python: "Python",
+    node: "Node.js",
+    go: "Go",
+    docker: "Docker",
+    claude: "Claude",
+    mcp: "MCP",
+  };
 
   const selectedTiers = params.quality_tiers ? params.quality_tiers.split(",") : [];
 
@@ -38,12 +55,13 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
   };
 
   return (
-    <aside className="w-full lg:w-56 shrink-0 space-y-5">
+    <aside aria-labelledby={`${filterId}-title`} className="w-full lg:w-56 shrink-0 space-y-5">
+      <h2 id={`${filterId}-title`} className="sr-only">{t("filter.title")}</h2>
       {/* Quality Grade */}
-      <div>
-        <h4 className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--ps-neon-cyan)' }}>
+      <section aria-labelledby={`${filterId}-quality`}>
+        <h3 id={`${filterId}-quality`} className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--ps-neon-cyan)' }}>
           {t("filter.qualityGrade")}
-        </h4>
+        </h3>
         <div className="space-y-1">
           {TIERS.map((tier, i) => (
             <label
@@ -59,7 +77,7 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
                 onChange={() => toggleTier(tier)}
                 className="w-3.5 h-3.5 rounded cursor-pointer accent-cyan-400"
               />
-              <span className={`px-1.5 py-0.5 text-[10px] font-bold rounded ${getScoreColor(TIER_SCORES[i])}`}>
+              <span className={`px-1.5 py-0.5 text-[11px] font-bold rounded ${getScoreColor(TIER_SCORES[i])}`}>
                 {tier}
               </span>
               <span className="text-xs" style={{ color: 'var(--ps-text-muted)' }}>
@@ -68,13 +86,13 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
             </label>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* Stars Range */}
-      <div>
-        <h4 className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--ps-neon-cyan)' }}>
+      <section aria-labelledby={`${filterId}-stars`}>
+        <h3 id={`${filterId}-stars`} className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--ps-neon-cyan)' }}>
           {t("filter.starsRange")}
-        </h4>
+        </h3>
         <div className="flex flex-wrap gap-1">
           {STAR_PRESETS.map(({ label, value }) => (
             <button
@@ -82,7 +100,7 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
               key={value}
               onClick={() => setMinStars(value)}
               aria-pressed={params.min_stars === value}
-              className="min-h-10 lg:min-h-8 px-3 py-1 rounded-full text-xs transition-colors cursor-pointer"
+              className="min-h-11 lg:min-h-9 px-3 py-1 rounded-full text-xs transition-colors cursor-pointer"
               style={{
                 background: params.min_stars === value ? 'var(--ps-gradient-neon)' : 'var(--ps-bg-elevated)',
                 color: params.min_stars === value ? 'var(--ps-on-selected)' : 'var(--ps-text-secondary)',
@@ -94,19 +112,19 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* Category */}
-      <div>
-        <h4 className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--ps-neon-cyan)' }}>
+      <section aria-labelledby={`${filterId}-category`}>
+        <h3 id={`${filterId}-category`} className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--ps-neon-cyan)' }}>
           {t("table.category")}
-        </h4>
+        </h3>
         <div className="space-y-0.5 max-h-56 overflow-y-auto">
           <button
             type="button"
             onClick={() => onUpdate({ category: undefined })}
             aria-pressed={!params.category}
-            className="w-full min-h-10 lg:min-h-8 text-left px-2.5 py-1.5 text-xs rounded transition-colors cursor-pointer flex items-center"
+            className="w-full min-h-11 lg:min-h-9 text-left px-2.5 py-1.5 text-xs rounded transition-colors cursor-pointer flex items-center"
             style={{
               color: !params.category ? 'var(--ps-neon-cyan)' : 'var(--ps-text-secondary)',
               background: !params.category ? 'var(--hover-surface)' : 'transparent',
@@ -121,25 +139,25 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
               key={cat.name}
               onClick={() => onUpdate({ category: params.category === cat.name ? undefined : cat.name })}
               aria-pressed={params.category === cat.name}
-              className="w-full min-h-10 lg:min-h-8 text-left px-2.5 py-1.5 text-xs rounded transition-colors cursor-pointer flex items-center justify-between gap-2"
+              className="w-full min-h-11 lg:min-h-9 text-left px-2.5 py-1.5 text-xs rounded transition-colors cursor-pointer flex items-center justify-between gap-2"
               style={{
                 color: params.category === cat.name ? 'var(--ps-neon-cyan)' : 'var(--ps-text-secondary)',
                 background: params.category === cat.name ? 'var(--hover-surface)' : 'transparent',
                 fontWeight: params.category === cat.name ? 500 : 400,
               }}
             >
-              <span className="truncate">{cat.name}</span>
-              <span className="text-[10px] shrink-0" style={{ color: 'var(--ps-text-muted)' }}>{cat.count}</span>
+              <span className="truncate">{getCategoryLabel(cat.name, lang)}</span>
+              <span className="text-[11px] shrink-0" style={{ color: 'var(--ps-text-muted)' }}>{cat.count}</span>
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* Size */}
-      <div>
-        <h4 className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--ps-neon-cyan)' }}>
-          {t("explore.size").replace(":", "")}
-        </h4>
+      <section aria-labelledby={`${filterId}-size`}>
+        <h3 id={`${filterId}-size`} className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--ps-neon-cyan)' }}>
+          {t("filter.size")}
+        </h3>
         <div className="flex flex-wrap gap-1">
           {["micro", "small", "medium", "large"].map((s) => (
             <button
@@ -147,7 +165,7 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
               key={s}
               onClick={() => onUpdate({ size_category: params.size_category === s ? undefined : s })}
               aria-pressed={params.size_category === s}
-              className="min-h-10 lg:min-h-8 px-3 py-1 rounded-full text-xs transition-colors cursor-pointer"
+              className="min-h-11 lg:min-h-9 px-3 py-1 rounded-full text-xs transition-colors cursor-pointer"
               style={{
                 background: params.size_category === s ? 'var(--ps-gradient-neon)' : 'var(--ps-bg-elevated)',
                 color: params.size_category === s ? 'var(--ps-on-selected)' : 'var(--ps-text-secondary)',
@@ -155,17 +173,17 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
                 fontWeight: params.size_category === s ? 600 : 400,
               }}
             >
-              {s.charAt(0).toUpperCase() + s.slice(1)}
+              {sizeLabels[s]}
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* Platform */}
-      <div>
-        <h4 className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--ps-neon-cyan)' }}>
-          {t("explore.platform").replace(":", "")}
-        </h4>
+      <section aria-labelledby={`${filterId}-platform`}>
+        <h3 id={`${filterId}-platform`} className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--ps-neon-cyan)' }}>
+          {t("filter.platform")}
+        </h3>
         <div className="flex flex-wrap gap-1">
           {["python", "node", "go", "docker", "claude", "mcp"].map((p) => (
             <button
@@ -173,7 +191,7 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
               key={p}
               onClick={() => onUpdate({ platform: params.platform === p ? undefined : p })}
               aria-pressed={params.platform === p}
-              className="min-h-10 lg:min-h-8 px-3 py-1 rounded-full text-xs transition-colors cursor-pointer"
+              className="min-h-11 lg:min-h-9 px-3 py-1 rounded-full text-xs transition-colors cursor-pointer"
               style={{
                 background: params.platform === p ? 'var(--ps-gradient-neon)' : 'var(--ps-bg-elevated)',
                 color: params.platform === p ? 'var(--ps-on-selected)' : 'var(--ps-text-secondary)',
@@ -181,11 +199,11 @@ export function FilterSidebar({ params, onUpdate, categories }: Props) {
                 fontWeight: params.platform === p ? 600 : 400,
               }}
             >
-              {p.charAt(0).toUpperCase() + p.slice(1)}
+              {platformLabels[p]}
             </button>
           ))}
         </div>
-      </div>
+      </section>
     </aside>
   );
 }

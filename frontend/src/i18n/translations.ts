@@ -19,6 +19,7 @@ export const translations = {
 
     // Common
     "common.showAll": "展开全部 {count} 个 →",
+    "common.retry": "重试",
 
     // Tabs
     "tab.overview": "概览",
@@ -66,15 +67,22 @@ export const translations = {
 
     // Dashboard
     "stats.totalSkills": "技能总数",
-    "stats.avgScore": "平均分",
+    "stats.avgScore": "平均复用评分",
     "stats.categories": "分类",
     "stats.lastSync": "最后同步",
     "stats.categoryDist": "分类分布",
     "stats.topLanguages": "热门语言",
 
     // Filter
-    "filter.qualityGrade": "质量等级",
-    "filter.starsRange": "Stars 范围",
+    "filter.title": "筛选条件",
+    "filter.qualityGrade": "文档质量等级",
+    "filter.starsRange": "GitHub 星标范围",
+    "filter.size": "项目大小",
+    "filter.platform": "运行平台",
+    "filter.sizeMicro": "微型",
+    "filter.sizeSmall": "小型",
+    "filter.sizeMedium": "中型",
+    "filter.sizeLarge": "大型",
 
     // Search
     "search.recent": "最近搜索",
@@ -89,14 +97,17 @@ export const translations = {
     "explore.noResults": "未找到技能",
     "explore.noResultsHint": "试试调整筛选条件或搜索关键词",
     "explore.search": "搜索技能...",
+    "explore.loadError": "暂时无法加载项目目录，请重试。",
+    "favorites.loadError": "暂时无法加载收藏项目，请重试。",
+    "favorites.unavailable": "这些收藏项目暂时不可用。",
 
     // Detail Panel
-    "detail.qualityAnalysis": "质量分析",
+    "detail.qualityAnalysis": "文档质量分析",
     "detail.scoreBreakdown": "评分细分",
     "detail.compatibleSkills": "兼容技能",
     "detail.viewOnGitHub": "在 GitHub 上查看",
     "detail.loading": "加载中...",
-    "detail.stars": "Stars",
+    "detail.stars": "GitHub 星标",
     "detail.forks": "Forks",
     "detail.issues": "Issues",
     "detail.tokens": "Tokens",
@@ -187,15 +198,17 @@ export const translations = {
     "picks.subtitle": "聚焦三大核心自主 Agent：全能个人助理、深度推理研究型与极简轻量流式交互",
     "picks.whyThisPick": "选型理由",
     "picks.architecture": "架构定位",
-    "picks.reuseScore": "Reuse Score",
+    "picks.focusTopAgents": "聚焦 3 款自主 Agent",
+    "picks.reuseScore": "复用评分",
 
     // Platforms
     "platforms.title": "外部生态与平台推荐",
     "platforms.subtitle": "发现更多开源 Agent Harness、技能市场与权威索引",
     "platforms.visit": "前往探索",
+    "platforms.verifiedHubs": "3 个已验证生态入口",
 
     // Sort
-    "sort.qualityScore": "质量评分",
+    "sort.qualityScore": "文档质量",
     "sort.momentum": "增速趋势",
 
     // Badges
@@ -207,18 +220,20 @@ export const translations = {
     "card.upvoteComingSoon": "投票功能即将上线",
 
     // Score & Quality
-    "score.tier": "Tier",
+    "score.tier": "等级",
+    "score.reuse": "复用评分",
+    "score.documentationQuality": "文档质量",
     "score.completeness": "完整性",
     "score.clarity": "清晰度",
     "score.specificity": "具体性",
     "score.agentReady": "适配度",
 
     // Table headers
-    "table.score": "评分",
+    "table.score": "复用评分",
     "table.name": "名称",
     "table.category": "分类",
-    "table.quality": "质量",
-    "table.stars": "Stars",
+    "table.quality": "文档质量",
+    "table.stars": "GitHub 星标",
     "table.momentum": "趋势",
     "table.updated": "更新",
 
@@ -241,7 +256,10 @@ export const translations = {
     "compare.button": "开始对比",
     "compare.clear": "清空",
     "compare.metric": "指标",
-    "compare.score": "综合评分",
+    "compare.score": "复用评分",
+    "compare.language": "语言",
+    "compare.best": "最佳",
+    "compare.partialUnavailable": "部分项目已下架，以下为仍可比较的项目。",
     "compare.needMore": "至少选择2个技能进行对比",
     "compare.clearAndBack": "清空对比列表并返回",
     "compare.add": "加入对比",
@@ -280,7 +298,7 @@ export const translations = {
     "auth.favorites": "我的收藏",
 
     // Hero
-    "hero.title": "The AI Agent Skills Index",
+    "hero.title": "AI Agent 技能索引",
     "hero.subtitle": "快速查找我收集的 Agent 工具、MCP Server 和 AI Skills",
     "hero.subtitleSingle": "收录全球高质量 MCP Server、Claude Skills 与 Agent 工具，自动化多维评分与相容性分析。",
     "hero.badgeDefault": "AI Agent 技能与工具索引库",
@@ -291,8 +309,8 @@ export const translations = {
     "hero.searchPlaceholder": "搜索 MCP 服务器、Claude 技能、Codex 工具、Agent 插件...",
     "hero.step1Title": "找工具",
     "hero.step1Desc": "按 MCP / Claude / Agent 协议精准选型",
-    "hero.step2Title": "看评分",
-    "hero.step2Desc": "评估 Reuse Score、活跃度与相容性",
+    "hero.step2Title": "看复用评分",
+    "hero.step2Desc": "评估复用评分、活跃度与相容性",
     "hero.step3Title": "直连用",
     "hero.step3Desc": "复制配置一键接入 Cursor / Claude",
 
@@ -307,7 +325,7 @@ export const translations = {
     "dataStream.subtitle": "GitHub 探索与自动评分的已发布快照",
     "dataStream.tabNew": "本周最新",
     "dataStream.tabTrending": "热门飙升",
-    "dataStream.tabMostStars": "Stars 排行",
+    "dataStream.tabMostStars": "GitHub 星标排行",
     "dataStream.liveSync": "数据快照",
     "dataStream.viewAllInExplore": "进入 Explorer 查看全部流动资产 →",
     "dataStream.starVelocity": "增速",
@@ -321,8 +339,8 @@ export const translations = {
     "faq.title": "常见问题",
     "faq.q1": "这是什么？",
     "faq.a1": "这是我的个人 Agent Skills 收藏库，自动从 GitHub 收集和评分 MCP 服务器、Claude 技能和 Agent 工具。定期更新。",
-    "faq.q2": "质量评分是如何计算的？",
-    "faq.a2": "质量评分基于 8 个维度：完整性、清晰度、具体性、示例质量、README 结构、Agent 适配度等，综合计算得出 0-100 的评分。",
+    "faq.q2": "文档质量是如何计算的？",
+    "faq.a2": "文档质量基于 8 个维度：完整性、清晰度、具体性、示例质量、README 结构、Agent 适配度等，综合计算得出 0-100 的文档质量分。",
     "faq.q3": "如何添加 Skill？",
     "faq.a3": "在首页底部「添加 Skill」区域提交 GitHub 仓库链接，在 Admin 后台审核通过后，下次同步时自动收录。也可以直接编辑 data/curated/*.txt 文件。",
     "faq.q4": "什么是 MCP Server？",
@@ -333,6 +351,20 @@ export const translations = {
     // Footer
     "footer.source": "Agent Skills Hub · 数据来自 GitHub",
     "footer.autoUpdated": "定期更新",
+    "footer.dataFeeds": "数据与接口",
+    "footer.description.primary": "自动化索引平台 · 由 postsoma-2050 维护。",
+    "footer.description.secondary": "数据来自 GitHub 与开源 AI Agent 生态。",
+    "footer.indexFeed": "索引提要",
+    "footer.fullManifest": "完整清单",
+    "footer.sitemap": "站点地图",
+
+    // Page metadata
+    "page.homeTitle": "Agent Skills Hub - 发现 AI Agent 技能、工具与 MCP 服务器",
+    "page.homeDescription": "探索、比较并发现 10,000+ 个开源 AI Agent 技能、MCP 服务器与 Claude、Codex 工具，找到适合你的 Agent 工作流。",
+    "page.aboutTitle": "关于与质量规范 - Agent Skills Hub",
+    "page.aboutDescription": "了解 Agent Skills Hub 的使命、数据质量规范、AI 索引入口与学术引用方式。",
+    "page.compareTitlePrefix": "对比",
+    "page.compareDescription": "并排比较 AI Agent 技能、工具与 MCP 服务器的复用评分、文档质量、社区活跃度和项目数据。",
   },
   en: {
     "search.skills": "Search skills",
@@ -353,6 +385,7 @@ export const translations = {
     "header.wechatTip": "Scan to connect and discuss Agent Skills",
 
     "common.showAll": "Show all {count} →",
+    "common.retry": "Try again",
 
     "tab.overview": "Overview",
     "tab.explore": "Explore All",
@@ -376,7 +409,7 @@ export const translations = {
     "topRated.title": "Top Rated",
     "topRated.subtitle": "Highest quality scores across all dimensions",
     "topRated.tooltip":
-      "Score based on SkillsBench + GitHub data + community engagement",
+      "Reuse Score based on SkillsBench, GitHub activity, and community engagement",
 
     "hallOfFame.title": "Community Classics",
     "hallOfFame.subtitle": "Time-tested projects, proven over 6+ months",
@@ -398,15 +431,22 @@ export const translations = {
     "emerging.rising": "ORG",
 
     "stats.totalSkills": "Total Skills",
-    "stats.avgScore": "Avg Score",
+    "stats.avgScore": "Avg Reuse Score",
     "stats.categories": "Categories",
     "stats.lastSync": "Last Sync",
     "stats.categoryDist": "Category Distribution",
     "stats.topLanguages": "Top Languages",
 
     // Filter
-    "filter.qualityGrade": "Quality Grade",
-    "filter.starsRange": "Stars Range",
+    "filter.title": "Filters",
+    "filter.qualityGrade": "Documentation Quality Grade",
+    "filter.starsRange": "GitHub Stars Range",
+    "filter.size": "Project Size",
+    "filter.platform": "Runtime Platform",
+    "filter.sizeMicro": "Micro",
+    "filter.sizeSmall": "Small",
+    "filter.sizeMedium": "Medium",
+    "filter.sizeLarge": "Large",
 
     // Search
     "search.recent": "Recent",
@@ -420,14 +460,17 @@ export const translations = {
     "explore.noResults": "No skills found",
     "explore.noResultsHint": "Try adjusting your filters or search query",
     "explore.search": "Search skills...",
+    "explore.loadError": "Unable to load the project catalog. Try again.",
+    "favorites.loadError": "Unable to load saved projects. Try again.",
+    "favorites.unavailable": "These saved projects are temporarily unavailable.",
 
     // Detail Panel
-    "detail.qualityAnalysis": "Quality Analysis",
+    "detail.qualityAnalysis": "Documentation Quality",
     "detail.scoreBreakdown": "Score Breakdown",
     "detail.compatibleSkills": "Compatible Skills",
     "detail.viewOnGitHub": "View on GitHub",
     "detail.loading": "Loading details...",
-    "detail.stars": "Stars",
+    "detail.stars": "GitHub Stars",
     "detail.forks": "Forks",
     "detail.issues": "Issues",
     "detail.tokens": "Tokens",
@@ -518,15 +561,17 @@ export const translations = {
     "picks.subtitle": "Curated focus on the Top 3 Autonomous Agents: All-in-One, Deep Reasoning & Lightweight Streaming",
     "picks.whyThisPick": "Why this pick",
     "picks.architecture": "Architecture",
+    "picks.focusTopAgents": "Top 3 autonomous agents",
     "picks.reuseScore": "Reuse Score",
 
     // Platforms
     "platforms.title": "Ecosystem & External Platforms",
     "platforms.subtitle": "Discover open-source agent harnesses, skill marketplaces & authoritative registries",
     "platforms.visit": "Explore",
+    "platforms.verifiedHubs": "3 verified ecosystem hubs",
 
     // Sort
-    "sort.qualityScore": "Quality",
+    "sort.qualityScore": "Documentation Quality",
     "sort.momentum": "Star momentum",
 
     // Badges
@@ -539,17 +584,19 @@ export const translations = {
 
     // Score & Quality
     "score.tier": "Tier",
+    "score.reuse": "Reuse Score",
+    "score.documentationQuality": "Documentation Quality",
     "score.completeness": "Complete",
     "score.clarity": "Clarity",
     "score.specificity": "Specific",
     "score.agentReady": "Agent",
 
     // Table headers
-    "table.score": "Score",
+    "table.score": "Reuse Score",
     "table.name": "Name",
     "table.category": "Category",
-    "table.quality": "Quality",
-    "table.stars": "Stars",
+    "table.quality": "Documentation Quality",
+    "table.stars": "GitHub Stars",
     "table.momentum": "Trend",
     "table.updated": "Updated",
 
@@ -572,7 +619,10 @@ export const translations = {
     "compare.button": "Compare",
     "compare.clear": "Clear",
     "compare.metric": "Metric",
-    "compare.score": "Overall Score",
+    "compare.score": "Reuse Score",
+    "compare.language": "Language",
+    "compare.best": "Best",
+    "compare.partialUnavailable": "Some projects are no longer listed. Showing the projects still available.",
     "compare.needMore": "Select at least 2 skills to compare",
     "compare.clearAndBack": "Clear compare list and go back",
     "compare.add": "Add to compare",
@@ -628,7 +678,7 @@ export const translations = {
     "hero.searchPlaceholder": "Search MCP servers, Claude skills, Codex tools, agent plugins...",
     "hero.step1Title": "Find Tools",
     "hero.step1Desc": "Filter by MCP, Claude & Agent protocols",
-    "hero.step2Title": "Check Score",
+    "hero.step2Title": "Check Reuse Score",
     "hero.step2Desc": "Evaluate Reuse Score, activity & compatibility",
     "hero.step3Title": "Connect & Use",
     "hero.step3Desc": "Copy config to integrate with Cursor / Claude",
@@ -638,7 +688,7 @@ export const translations = {
     "dataStream.subtitle": "Published snapshots of GitHub discovery and automated scoring",
     "dataStream.tabNew": "New This Week",
     "dataStream.tabTrending": "Trending",
-    "dataStream.tabMostStars": "Most Stars",
+    "dataStream.tabMostStars": "Most GitHub Stars",
     "dataStream.liveSync": "Published snapshot",
     "dataStream.viewAllInExplore": "View full dynamic stream in Explorer →",
     "dataStream.starVelocity": "Velocity",
@@ -663,6 +713,20 @@ export const translations = {
 
     "footer.source": "Agent Skills Hub · Data sourced from GitHub",
     "footer.autoUpdated": "Updated periodically",
+    "footer.dataFeeds": "Data & Feeds",
+    "footer.description.primary": "Automated indexing platform · Maintained by postsoma-2050.",
+    "footer.description.secondary": "Data sourced from GitHub and open-source AI agent ecosystem.",
+    "footer.indexFeed": "Index feed",
+    "footer.fullManifest": "Full manifest",
+    "footer.sitemap": "Sitemap",
+
+    // Page metadata
+    "page.homeTitle": "Agent Skills Hub - Discover AI Agent Skills, Tools & MCP Servers",
+    "page.homeDescription": "Discover, compare and explore 10,000+ open-source AI agent skills, MCP servers, Claude skills and Codex tools for your agent workflow.",
+    "page.aboutTitle": "About & Quality Standards - Agent Skills Hub",
+    "page.aboutDescription": "Learn about Agent Skills Hub's mission, data quality standards, AI index feeds and academic citation formats.",
+    "page.compareTitlePrefix": "Compare",
+    "page.compareDescription": "Compare AI agent skills, tools and MCP servers by Reuse Score, Documentation Quality, community activity and project data.",
   },
 } as const;
 

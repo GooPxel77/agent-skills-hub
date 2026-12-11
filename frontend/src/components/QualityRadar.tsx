@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useI18n } from "../i18n/I18nContext";
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 
 export function QualityRadar({ completeness, clarity, specificity, examples, structure, agentReadiness, size = "md" }: Props) {
   const { t } = useI18n();
+  const chartId = useId().replace(/:/g, "");
   const hasStructure = typeof structure === "number" && structure > 0;
   const hasAgent = typeof agentReadiness === "number" && agentReadiness > 0;
 
@@ -31,12 +33,12 @@ export function QualityRadar({ completeness, clarity, specificity, examples, str
   const dimLabel = dimCount > 4 ? `(${dimCount}D)` : "";
   const avg = dimensions.reduce((a, b) => a + b, 0) / dimensions.length;
 
-  const w = size === "sm" ? 140 : 200;
+  const w = size === "sm" ? 220 : 240;
   const h = w;
   const cx = w / 2;
   const cy = h / 2;
-  const maxR = size === "sm" ? 50 : 72;
-  const labelR = maxR + (size === "sm" ? 14 : 20);
+  const maxR = size === "sm" ? 68 : 78;
+  const labelR = maxR + 22;
 
   const n = dimensions.length;
   const angles = dimensions.map((_, i) => -90 + (360 / n) * i);
@@ -53,7 +55,17 @@ export function QualityRadar({ completeness, clarity, specificity, examples, str
 
   return (
     <div className="flex flex-col items-center">
-      <svg width={w} height={h} className="overflow-visible">
+      <svg
+        width={w}
+        height={h}
+        className="max-w-full overflow-visible"
+        role="img"
+        aria-labelledby={`${chartId}-title ${chartId}-desc`}
+      >
+        <title id={`${chartId}-title`}>{t("detail.qualityAnalysis")}</title>
+        <desc id={`${chartId}-desc`}>
+          {labels.map((label, index) => `${label}: ${(dimensions[index] * 100).toFixed(0)}/100`).join(", ")}
+        </desc>
         {/* Grid rings */}
         {rings.map((r) => (
           <polygon
@@ -102,7 +114,7 @@ export function QualityRadar({ completeness, clarity, specificity, examples, str
               y={ly + dy}
               textAnchor={anchor}
               style={{ fill: "var(--ps-text-secondary)" }}
-              fontSize={size === "sm" ? 8 : 10}
+              fontSize={11}
             >
               {label}
             </text>
@@ -127,7 +139,7 @@ export function QualityRadar({ completeness, clarity, specificity, examples, str
               textAnchor="middle"
               style={{ fill: "var(--ps-neon-cyan)" }}
               className="font-medium"
-              fontSize={size === "sm" ? 7 : 9}
+              fontSize={11}
             >
               {(val * 100).toFixed(0)}
             </text>
@@ -135,7 +147,7 @@ export function QualityRadar({ completeness, clarity, specificity, examples, str
         })}
       </svg>
       <div className="mt-1 text-xs text-[var(--ps-text-secondary)]">
-        Quality: <span className="font-semibold text-[var(--ps-neon-cyan)]">{(avg * 100).toFixed(0)}</span>/100
+        {t("score.documentationQuality")}: <span className="font-semibold text-[var(--ps-neon-cyan)]">{(avg * 100).toFixed(0)}</span>/100
         {dimLabel && <span className="ml-1 text-[var(--ps-text-muted)]">{dimLabel}</span>}
       </div>
     </div>

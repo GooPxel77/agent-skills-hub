@@ -355,12 +355,12 @@ export function MastersPage({ token, initialMasters }: Props) {
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1">
                           {tags.slice(0, 3).map((tag: string) => (
-                            <span key={tag} className="px-1.5 py-0.5 text-[10px] rounded border" style={{ background: "var(--ps-bg-elevated)", color: "var(--ps-text-secondary)", borderColor: "var(--ps-border)" }}>
+                            <span key={tag} className="px-1.5 py-0.5 text-[11px] rounded border" style={{ background: "var(--ps-bg-elevated)", color: "var(--ps-text-secondary)", borderColor: "var(--ps-border)" }}>
                               {tag}
                             </span>
                           ))}
                           {tags.length > 3 && (
-                            <span className="text-[10px] text-[var(--ps-text-muted)]">+{tags.length - 3}</span>
+                            <span className="text-[11px] text-[var(--ps-text-muted)]">+{tags.length - 3}</span>
                           )}
                         </div>
                       </td>

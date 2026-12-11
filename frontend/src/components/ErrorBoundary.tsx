@@ -31,9 +31,9 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="min-h-[200px] flex items-center justify-center p-4">
           <div className="text-center p-8 bg-[var(--ps-bg-card)] rounded-[var(--ps-radius-card)] border border-[var(--ps-border)] max-w-md">
             <div className="text-[var(--ps-neon-pink)] text-3xl font-bold mb-3" aria-hidden="true">!</div>
-            <h3 className="text-lg font-semibold text-[var(--ps-text-primary)] mb-2">Something went wrong</h3>
+            <h1 className="text-lg font-semibold text-[var(--ps-text-primary)] mb-2">Something went wrong</h1>
             <p className="text-sm text-[var(--ps-text-secondary)] mb-4">
-              {this.state.error?.message || "An unexpected error occurred."}
+              An unexpected error occurred. Try loading the page again.
             </p>
             <button
               type="button"

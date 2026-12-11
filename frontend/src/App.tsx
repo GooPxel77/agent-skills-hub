@@ -4,7 +4,8 @@ import { useMascotEnabled } from "./mascot/preference";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import { I18nProvider } from "./i18n/I18nContext";
+import { useI18n } from "./i18n/I18nContext";
+import { I18nProvider } from "./i18n/I18nProvider";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Home } from "./pages/Home";
 import PostSomaAnalytics from "./components/PostSomaAnalytics";
@@ -31,6 +32,15 @@ function SkillMascotMount() {
   return <Suspense fallback={null}><SkillMascot /></Suspense>;
 }
 
+function RouteLoading() {
+  const { t } = useI18n();
+  return (
+    <div role="status" aria-label={t("detail.loading")} className="min-h-screen flex items-center justify-center">
+      <div className="w-8 h-8 rounded-full border-2 border-[var(--ps-neon-cyan)] border-t-transparent animate-spin" />
+    </div>
+  );
+}
+
 function App() {
   return (
     <ErrorBoundary>
@@ -39,7 +49,7 @@ function App() {
           <I18nProvider>
             <BrowserRouter>
               <PostSomaAnalytics />
-              <Suspense fallback={<div role="status" aria-label="Loading" className="min-h-screen" />} >
+              <Suspense fallback={<RouteLoading />} >
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<AboutPage />} />

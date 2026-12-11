@@ -27,6 +27,8 @@ import { useI18n } from "../i18n/I18nContext";
 import { useUrlParams } from "../hooks/useUrlParams";
 import { useLandingData } from "../hooks/useLandingData";
 import { useFavorites } from "../hooks/useFavorites";
+import { getCategoryLabel } from "../data/categories";
+import { RiBookmarkLine } from "@remixicon/react";
 import type { PaginatedSkills, Skill } from "../types/skill";
 
 function matchesFavorite(skill: Skill, query: string) {
@@ -66,7 +68,8 @@ export function Home() {
   // Explore tab data
   const [data, setData] = useState<PaginatedSkills | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  const [exploreAttempt, setExploreAttempt] = useState(0);
 
   // Fetch explore data when params change & tab is explore
   useEffect(() => {
@@ -75,7 +78,7 @@ export function Home() {
     Promise.resolve().then(() => {
       if (cancelled) return;
       setLoading(true);
-      setError(null);
+      setError(false);
       fetchSkills(params)
         .then((result) => {
           if (!cancelled) {
@@ -83,21 +86,22 @@ export function Home() {
             if (result.page !== params.page) setPage(result.page);
           }
         })
-        .catch((err: unknown) => {
-          if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load skills");
+        .catch(() => {
+          if (!cancelled) setError(true);
         })
         .finally(() => {
           if (!cancelled) setLoading(false);
         });
     });
     return () => { cancelled = true; };
-  }, [params, tab, setPage]);
+  }, [params, tab, setPage, exploreAttempt]);
 
   // Favorites tab data
   const { favorites } = useFavorites();
   const [savedSkills, setSavedSkills] = useState<Skill[]>([]);
   const [favLoading, setFavLoading] = useState(false);
-  const [favError, setFavError] = useState<string | null>(null);
+  const [favError, setFavError] = useState(false);
+  const [favoritesAttempt, setFavoritesAttempt] = useState(0);
 
   // Fetch favorites data when tab is favorites
   useEffect(() => {
@@ -107,25 +111,25 @@ export function Home() {
       if (cancelled) return;
       if (favorites.length === 0) {
         setSavedSkills([]);
-        setFavError(null);
+        setFavError(false);
         setFavLoading(false);
         return;
       }
       setFavLoading(true);
-      setFavError(null);
+      setFavError(false);
       fetchSkillsByIds(favorites)
         .then((result) => {
           if (!cancelled) setSavedSkills(result);
         })
-        .catch((err) => {
-          if (!cancelled) setFavError(err instanceof Error ? err.message : "Failed to load favorites");
+        .catch(() => {
+          if (!cancelled) setFavError(true);
         })
         .finally(() => {
           if (!cancelled) setFavLoading(false);
         });
     });
     return () => { cancelled = true; };
-  }, [favorites, tab]);
+  }, [favorites, tab, favoritesAttempt]);
 
   const favData = useMemo(() => {
     const query = (params.search ?? "").trim().toLowerCase();
@@ -144,6 +148,32 @@ export function Home() {
   const searchFavorites = useCallback(async (query: string, limit = 6) =>
     savedSkills.filter(skill => matchesFavorite(skill, query.trim().toLowerCase())).slice(0, limit),
   [savedSkills]);
+
+  const sizeLabels: Record<string, string> = {
+    micro: t("filter.sizeMicro"),
+    small: t("filter.sizeSmall"),
+    medium: t("filter.sizeMedium"),
+    large: t("filter.sizeLarge"),
+  };
+  const platformLabels: Record<string, string> = {
+    python: "Python",
+    node: "Node.js",
+    go: "Go",
+    docker: "Docker",
+    claude: "Claude",
+    mcp: "MCP",
+  };
+  const selectedFilters = [
+    params.category ? { key: "category", label: getCategoryLabel(params.category, lang) } : null,
+    params.platform ? { key: "platform", label: platformLabels[params.platform] ?? params.platform } : null,
+    params.size_category ? { key: "size", label: sizeLabels[params.size_category] ?? params.size_category } : null,
+    params.quality_tiers
+      ? { key: "quality", label: `${t("filter.qualityGrade")}: ${params.quality_tiers.split(",").join(", ")}` }
+      : null,
+    params.min_stars
+      ? { key: "stars", label: `${params.min_stars.toLocaleString()}+ ★` }
+      : null,
+  ].filter((item): item is { key: string; label: string } => item !== null);
 
   // Skill detail panel (for overview sections)
   const [detailSkill, setDetailSkill] = useState<Skill | null>(null);
@@ -164,13 +194,13 @@ export function Home() {
   return (
     <div className="min-h-screen">
       <Helmet>
-        <title>Agent Skills Hub - Discover Agent Skills, Tools &amp; MCP Servers</title>
-        <meta name="description" content="Discover, compare and explore 10,000+ open-source Agent Skills, AI tools, MCP servers and Claude skills. Find the best skills for your AI agent workflow." />
+        <title>{t("page.homeTitle")}</title>
+        <meta name="description" content={t("page.homeDescription")} />
         {/* Open Graph */}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Agent Skills Hub" />
-        <meta property="og:title" content="Agent Skills Hub - The AI Agent Skills Index" />
-        <meta property="og:description" content="Automated discovery, scoring, and compatibility for MCP servers, Claude skills &amp; agent tools." />
+        <meta property="og:title" content={t("page.homeTitle")} />
+        <meta property="og:description" content={t("page.homeDescription")} />
         <meta property="og:url" content="https://205055.xyz/" />
         <meta property="og:image" content="https://205055.xyz/og-image.png" />
         <meta property="og:image:secure_url" content="https://205055.xyz/og-image.png" />
@@ -181,8 +211,8 @@ export function Home() {
         {/* Twitter Card */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@postsoma-2050" />
-        <meta name="twitter:title" content="Agent Skills Hub - The AI Agent Skills Index" />
-        <meta name="twitter:description" content="Automated discovery, scoring, and compatibility for MCP servers, Claude skills &amp; agent tools." />
+        <meta name="twitter:title" content={t("page.homeTitle")} />
+        <meta name="twitter:description" content={t("page.homeDescription")} />
         <meta name="twitter:image" content="https://205055.xyz/og-image.png" />
         <meta name="twitter:image:alt" content="Agent Skills Hub - The AI Agent Skills Index" />
         {/* Canonical */}
@@ -192,12 +222,27 @@ export function Home() {
       <SiteHeader showTabs tab={tab} onTabChange={setTab} />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+        {tab !== "overview" && (
+          <h1 className="sr-only">{tab === "explore" ? t("tab.explore") : t("tab.favorites")}</h1>
+        )}
         {/* Overview Tab */}
         {tab === "overview" && (
           <div className="animate-fade-in-up">
-            <div className="sm:hidden mb-3"><OverviewNav compact /></div>
+            <div className="mb-3 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 flex-1">
+                <div className="sm:hidden"><OverviewNav compact /></div>
+                <div className="hidden sm:block"><OverviewNav /></div>
+              </div>
+              {landingData?.generated_at && (
+                <p className="shrink-0 text-xs text-[var(--ps-text-secondary)]">
+                  {lang === "zh" ? "数据快照：" : "Snapshot: "}
+                  <time dateTime={landingData.generated_at}>
+                    {new Date(landingData.generated_at).toLocaleString(lang === "zh" ? "zh-CN" : "en-US", { timeZoneName: "short" })}
+                  </time>
+                </p>
+              )}
+            </div>
             {/* Hero: headline + search + trending tags + key stats */}
-            {landingData?.generated_at && <p className="mb-2 text-xs text-[var(--ps-text-secondary)]">{lang === "zh" ? "数据快照发布时间：" : "Snapshot published: "}<time dateTime={landingData.generated_at}>{new Date(landingData.generated_at).toLocaleString(lang === "zh" ? "zh-CN" : "en-US", { timeZoneName: "short" })}</time></p>}
             <HeroSection
               stats={landingData?.stats ?? stats}
               onSearch={(query) => {
@@ -273,7 +318,7 @@ export function Home() {
                   onChange={(search) => updateParams({ search })}
                 />
               </div>
-              <div className="flex items-center gap-2 sm:ml-auto">
+              <div className="flex w-full min-w-0 items-center gap-2 sm:ml-auto sm:w-auto">
                 <SortControls
                   sortBy={params.sort_by}
                   sortOrder={params.sort_order}
@@ -286,13 +331,15 @@ export function Home() {
 
             <details className="lg:hidden mb-3 rounded-lg border border-[var(--ps-border)] bg-[var(--ps-bg-card)] px-3">
               <summary className="min-h-11 flex items-center justify-between cursor-pointer text-sm font-medium text-[var(--ps-text-primary)]">
-                {lang === "zh" ? "筛选条件" : "Filters"} ({[params.category, params.platform, params.size_category, params.quality_tiers, params.min_stars].filter(Boolean).length})
+                {t("filter.title")} ({selectedFilters.length})
               <span aria-hidden="true" className="text-[var(--ps-text-muted)]">⌄</span></summary>
               <div className="pb-3"><FilterSidebar params={params} onUpdate={updateParams} categories={categories} /></div>
             </details>
-            {[params.category, params.platform, params.size_category, params.quality_tiers, params.min_stars].some(Boolean) && (
+            {selectedFilters.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 mb-4 text-sm text-[var(--ps-text-secondary)]" aria-live="polite">
-                {[params.category, params.platform, params.size_category, params.quality_tiers, params.min_stars ? `${params.min_stars}+ ★` : undefined].filter(Boolean).map(value => <span key={String(value)} className="px-3 py-1 rounded-full bg-[var(--ps-bg-elevated)]">{value}</span>)}
+                {selectedFilters.map((filter) => (
+                  <span key={filter.key} className="px-3 py-1 rounded-full bg-[var(--ps-bg-elevated)]">{filter.label}</span>
+                ))}
                 <button type="button" className="ps-btn" onClick={() => updateParams({category:undefined,platform:undefined,size_category:undefined,quality_tiers:undefined,min_stars:undefined})}>{lang === "zh" ? "清除全部" : "Clear all"}</button>
               </div>
             )}
@@ -309,11 +356,19 @@ export function Home() {
               </div>
 
               {/* Main content */}
-              <div className="flex-1 min-w-0">
+              <div className="flex-1 min-w-0" aria-busy={loading}>
+                <h2 className="sr-only">{t("explore.skills")}</h2>
                 {/* Error */}
                 {error && (
                   <div role="alert" className="mb-6 p-4 rounded-xl border border-[var(--ps-neon-pink)]/35 bg-[var(--ps-bg-card)] text-[var(--ps-neon-pink)] text-sm">
-                    {error}
+                    <p>{t("explore.loadError")}</p>
+                    <button
+                      type="button"
+                      className="ps-btn mt-3 text-[var(--ps-text-primary)]"
+                      onClick={() => setExploreAttempt((attempt) => attempt + 1)}
+                    >
+                      {t("common.retry")}
+                    </button>
                   </div>
                 )}
 
@@ -329,9 +384,11 @@ export function Home() {
                       {data.total.toLocaleString()} {t("explore.skills")}
                     </div>
                     {view === "card" ? (
-                      <div className="grid grid-cols-1 min-[680px]:grid-cols-2 xl:grid-cols-3 gap-4 stagger-children">
+                      <div className="flex flex-wrap justify-center items-stretch gap-4 stagger-children">
                         {data.items.map((skill) => (
-                          <SkillCard key={skill.id} skill={skill} sortBy={params.sort_by} onSelect={handleOpenRepo} onShowDetail={handleShowDetail} />
+                          <div key={skill.id} className="w-full min-[680px]:w-[calc(50%_-_0.5rem)] xl:w-[calc(33.333%_-_0.667rem)]">
+                            <SkillCard skill={skill} sortBy={params.sort_by} onSelect={handleOpenRepo} onShowDetail={handleShowDetail} />
+                          </div>
                         ))}
                       </div>
                     ) : (
@@ -353,6 +410,22 @@ export function Home() {
                     <p className="text-sm text-[var(--ps-text-secondary)] mt-1">
                       {t("explore.noResultsHint")}
                     </p>
+                    {(params.search || selectedFilters.length > 0) && (
+                      <button
+                        type="button"
+                        className="ps-btn mt-4"
+                        onClick={() => updateParams({
+                          search: undefined,
+                          category: undefined,
+                          platform: undefined,
+                          size_category: undefined,
+                          quality_tiers: undefined,
+                          min_stars: undefined,
+                        })}
+                      >
+                        {lang === "zh" ? "清除搜索与筛选" : "Clear search and filters"}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -363,29 +436,39 @@ export function Home() {
         {/* Favorites Tab */}
         {tab === "favorites" && (
           <>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
-              <div className="w-full sm:flex-1 sm:max-w-xl">
-                <SearchBar
-                  searchSuggestions={searchFavorites}
-                  value={params.search || ""}
-                  onChange={(search) => updateParams({ search })}
-                />
+            {favorites.length > 0 && (
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-4">
+                <div className="w-full sm:flex-1 sm:max-w-xl">
+                  <SearchBar
+                    searchSuggestions={searchFavorites}
+                    value={params.search || ""}
+                    onChange={(search) => updateParams({ search })}
+                  />
+                </div>
+                <div className="flex w-full min-w-0 items-center gap-2 sm:ml-auto sm:w-auto">
+                  <SortControls
+                    sortBy={params.sort_by}
+                    sortOrder={params.sort_order}
+                    onSortByChange={(sort_by) => updateParams({ sort_by })}
+                    onSortOrderChange={(sort_order) => updateParams({ sort_order })}
+                  />
+                  <ViewToggle view={view} onChange={setView} />
+                </div>
               </div>
-              <div className="flex items-center gap-2 sm:ml-auto">
-                <SortControls
-                  sortBy={params.sort_by}
-                  sortOrder={params.sort_order}
-                  onSortByChange={(sort_by) => updateParams({ sort_by })}
-                  onSortOrderChange={(sort_order) => updateParams({ sort_order })}
-                />
-                <ViewToggle view={view} onChange={setView} />
-              </div>
-            </div>
+            )}
 
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0" aria-busy={favLoading}>
+              <h2 className="sr-only">{t("tab.favorites")}</h2>
               {favError && (
                 <div role="alert" className="mb-6 p-4 rounded-xl border border-[var(--ps-neon-pink)]/35 bg-[var(--ps-bg-card)] text-[var(--ps-neon-pink)] text-sm">
-                  {favError}
+                  <p>{t("favorites.loadError")}</p>
+                  <button
+                    type="button"
+                    className="ps-btn mt-3 text-[var(--ps-text-primary)]"
+                    onClick={() => setFavoritesAttempt((attempt) => attempt + 1)}
+                  >
+                    {t("common.retry")}
+                  </button>
                 </div>
               )}
               {favLoading && <SkeletonCards count={3} />}
@@ -400,9 +483,11 @@ export function Home() {
                     </span>
                   </div>
                   {view === "card" ? (
-                    <div className="grid grid-cols-1 min-[680px]:grid-cols-2 xl:grid-cols-3 gap-4 stagger-children">
+                    <div className="flex flex-wrap justify-center items-stretch gap-4 stagger-children">
                       {favData.map((skill) => (
-                        <SkillCard key={skill.id} skill={skill} sortBy={params.sort_by} onSelect={handleOpenRepo} onShowDetail={handleShowDetail} />
+                        <div key={skill.id} className="w-full min-[680px]:w-[calc(50%_-_0.5rem)] xl:w-[calc(33.333%_-_0.667rem)]">
+                          <SkillCard skill={skill} sortBy={params.sort_by} onSelect={handleOpenRepo} onShowDetail={handleShowDetail} />
+                        </div>
                       ))}
                     </div>
                   ) : (
@@ -413,14 +498,14 @@ export function Home() {
 
               {!favLoading && !favError && favorites.length > 0 && favData.length === 0 && (
                 <div className="text-center py-12" role="status">
-                  <p>{params.search ? t("explore.noResults") : (lang === "zh" ? "这些收藏暂时不可用。" : "These saved projects are unavailable.")}</p>
+                  <p>{params.search ? t("explore.noResults") : t("favorites.unavailable")}</p>
                   {params.search && <button className="ps-btn mt-3" onClick={() => updateParams({ search: "" })}>{t("search.clear")}</button>}
                 </div>
               )}
               {!favLoading && favorites.length === 0 && (
                 <div className="text-center py-20 px-4 bg-[var(--ps-bg-card)] rounded-xl border border-[var(--ps-border)] shadow-sm">
                   <div className="w-16 h-16 rounded-full bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)] flex items-center justify-center mx-auto mb-4">
-                    <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+                    <RiBookmarkLine className="w-8 h-8" />
                   </div>
                   <h3 className="text-xl font-medium text-[var(--ps-text-primary)] mb-2">{t("favorites.emptyTitle")}</h3>
                   <p className="text-[var(--ps-text-secondary)] mb-6 max-w-sm mx-auto">

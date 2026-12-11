@@ -1,5 +1,5 @@
 import { RiSunLine, RiMoonLine } from "@remixicon/react";
-import { useTheme } from "../contexts/ThemeContext";
+import { useTheme } from "../contexts/themeStore";
 import { useI18n } from "../i18n/I18nContext";
 
 export function ThemeToggle() {

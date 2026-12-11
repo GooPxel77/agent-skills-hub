@@ -26,7 +26,7 @@ export function PlatformRecommendations() {
   const { t, lang } = useI18n();
 
   return (
-    <section id="discover" className="mb-10">
+    <section className="mb-10">
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
         <div>
@@ -43,8 +43,8 @@ export function PlatformRecommendations() {
           </p>
         </div>
 
-        <span className="text-xs text-[var(--ps-text-muted)] font-mono self-start sm:self-auto">
-          3 Verified Ecosystem Hubs
+        <span className="text-xs text-[var(--ps-text-muted)] self-start sm:self-auto">
+          {t("platforms.verifiedHubs")}
         </span>
       </div>
 
@@ -72,7 +72,7 @@ export function PlatformRecommendations() {
                       <h3 className="font-bold text-sm text-[var(--ps-text-primary)] group-hover:text-[var(--ps-neon-cyan)] transition-colors truncate">
                         {p.name}
                       </h3>
-                      <span className="inline-block text-[10px] font-mono text-[var(--ps-neon-purple)] font-medium">
+                      <span className="inline-block text-[11px] font-mono text-[var(--ps-neon-purple)] font-medium">
                         {lang === "zh" ? p.tag_zh : p.tag_en}
                       </span>
                     </div>

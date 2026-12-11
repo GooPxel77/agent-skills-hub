@@ -191,13 +191,13 @@ export function SearchBar({ value, onChange, searchSuggestions = fetchQuickSearc
             role="combobox" aria-autocomplete="list" aria-expanded={expanded} aria-controls={showDropdown && results.length > 0 ? listId : undefined}
             aria-activedescendant={activeId}
         className="w-full bg-[var(--ps-bg-input)] text-[var(--ps-text-primary)] border border-[var(--ps-border)] focus:border-[var(--ps-neon-cyan)]/50 focus:ring-2 focus:ring-[var(--ps-neon-cyan)]/15 transition-all duration-200 outline-none rounded-xl text-sm"
-        style={{ paddingLeft: "40px", paddingRight: "36px", height: "44px" }}
+        style={{ paddingLeft: "40px", paddingRight: "44px", height: "44px" }}
       />
       {local && (
         <button
           type="button"
           onClick={handleClear}
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg cursor-pointer z-10 transition-colors text-[var(--ps-text-muted)] hover:text-[var(--ps-neon-cyan)]"
+          className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg cursor-pointer z-10 transition-colors text-[var(--ps-text-muted)] hover:text-[var(--ps-neon-cyan)]"
           style={{ color: "var(--ps-text-muted)" }}
           aria-label={t("search.clear")}
         >
@@ -225,7 +225,7 @@ export function SearchBar({ value, onChange, searchSuggestions = fetchQuickSearc
             >
               <div className="flex items-center justify-between mb-1">
                 <span
-                  className="text-[10px] uppercase tracking-wide font-semibold"
+                  className="text-xs uppercase tracking-wide font-semibold"
                   style={{ color: "var(--ps-text-muted)" }}
                 >
                   {t("search.recent")}
@@ -235,7 +235,7 @@ export function SearchBar({ value, onChange, searchSuggestions = fetchQuickSearc
                     e.stopPropagation();
                     clearSearches();
                   }}
-                  className="text-[10px] transition-colors cursor-pointer"
+                  className="min-h-11 px-2 text-xs transition-colors cursor-pointer"
                   style={{ color: "var(--ps-text-muted)" }}
                   onMouseEnter={(e) =>
                     (e.currentTarget.style.color = "var(--ps-neon-pink)")
@@ -253,7 +253,7 @@ export function SearchBar({ value, onChange, searchSuggestions = fetchQuickSearc
                     type="button"
                     key={query}
                     onClick={() => handleHotKeyword(query)}
-                    className="px-2 py-1 rounded text-xs border border-[var(--ps-border)] text-[var(--ps-text-secondary)] hover:text-[var(--ps-text-primary)] hover:border-[var(--ps-border-glow)] bg-[var(--ps-bg-input)] cursor-pointer flex items-center gap-1 transition-colors"
+                    className="min-h-11 px-2 py-1 rounded text-xs border border-[var(--ps-border)] text-[var(--ps-text-secondary)] hover:text-[var(--ps-text-primary)] hover:border-[var(--ps-border-glow)] bg-[var(--ps-bg-input)] cursor-pointer flex items-center gap-1 transition-colors"
                   >
                     <RiTimeLine className="w-2.5 h-2.5" />
                     {query}
@@ -270,7 +270,7 @@ export function SearchBar({ value, onChange, searchSuggestions = fetchQuickSearc
               style={{ borderBottom: "1px solid var(--ps-border)" }}
             >
               <span
-                className="text-[10px] uppercase tracking-wide font-semibold"
+                className="text-xs uppercase tracking-wide font-semibold"
                 style={{ color: "var(--ps-text-muted)" }}
               >
                 {t("search.hotKeywords")}
@@ -281,7 +281,7 @@ export function SearchBar({ value, onChange, searchSuggestions = fetchQuickSearc
                     type="button"
                     key={kw}
                     onClick={() => handleHotKeyword(kw)}
-                    className="px-2 py-1 rounded text-xs border border-[var(--ps-border-glow)] text-[var(--ps-neon-cyan)] hover:bg-[var(--hover-surface)] cursor-pointer transition-colors duration-200"
+                    className="min-h-11 px-2 py-1 rounded text-xs border border-[var(--ps-border-glow)] text-[var(--ps-neon-cyan)] hover:bg-[var(--hover-surface)] cursor-pointer transition-colors duration-200"
                   >
                     {kw}
                   </button>
@@ -292,7 +292,7 @@ export function SearchBar({ value, onChange, searchSuggestions = fetchQuickSearc
 
           {/* Loading */}
           {searching && local.trim() && (
-            <div className="px-3 py-4 text-center">
+            <div className="px-3 py-4 text-center" role="status">
               <div
                 className="w-4 h-4 border-2 rounded-full animate-spin mx-auto"
                 style={{
@@ -300,6 +300,7 @@ export function SearchBar({ value, onChange, searchSuggestions = fetchQuickSearc
                   borderTopColor: "transparent",
                 }}
               />
+              <span className="sr-only">{t("detail.loading")}</span>
             </div>
           )}
 
@@ -342,7 +343,7 @@ export function SearchBar({ value, onChange, searchSuggestions = fetchQuickSearc
                           {skill.repo_name}
                         </span>
                         <span
-                          className="text-[10px] shrink-0"
+                          className="text-[11px] shrink-0"
                           style={{ color: "var(--ps-text-muted)" }}
                         >
                           {skill.author_name}
@@ -386,7 +387,7 @@ export function SearchBar({ value, onChange, searchSuggestions = fetchQuickSearc
           {/* Keyboard hint */}
           {results.length > 0 && (
             <div
-              className="px-3 py-1.5 flex items-center gap-3 text-[10px]"
+              className="px-3 py-1.5 flex flex-wrap items-center gap-3 text-xs"
               style={{
                 borderTop: "1px solid var(--ps-border)",
                 background: "var(--ps-bg-elevated)",
@@ -395,7 +396,7 @@ export function SearchBar({ value, onChange, searchSuggestions = fetchQuickSearc
             >
               <span className="flex items-center gap-1">
                 <kbd
-                  className="px-1 py-0.5 rounded text-[9px]"
+                  className="px-1 py-0.5 rounded text-[11px]"
                   style={{
                     background: "var(--ps-bg-card)",
                     border: "1px solid var(--ps-border)",
@@ -407,7 +408,7 @@ export function SearchBar({ value, onChange, searchSuggestions = fetchQuickSearc
               </span>
               <span className="flex items-center gap-1">
                 <kbd
-                  className="px-1 py-0.5 rounded text-[9px]"
+                  className="px-1 py-0.5 rounded text-[11px]"
                   style={{
                     background: "var(--ps-bg-card)",
                     border: "1px solid var(--ps-border)",
@@ -419,7 +420,7 @@ export function SearchBar({ value, onChange, searchSuggestions = fetchQuickSearc
               </span>
               <span className="flex items-center gap-1">
                 <kbd
-                  className="px-1 py-0.5 rounded text-[9px]"
+                  className="px-1 py-0.5 rounded text-[11px]"
                   style={{
                     background: "var(--ps-bg-card)",
                     border: "1px solid var(--ps-border)",

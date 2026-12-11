@@ -29,7 +29,7 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand column */}
           <div>
-            <Link to="/" className="inline-flex items-center gap-2.5 mb-3 group">
+            <Link to="/" className="inline-flex min-h-11 items-center gap-2.5 mb-3 group">
               <BrandLogo className="w-6 h-6 shrink-0 transition-transform duration-200 group-hover:scale-105" />
               <span className="font-bold text-sm ps-neon-text">
                 Agent Skills Hub
@@ -39,20 +39,20 @@ export function SiteFooter() {
               className="text-xs leading-relaxed"
               style={{ color: "var(--ps-text-muted)" }}
             >
-              Automated indexing platform · Maintained by postsoma-2050.
+              {t("footer.description.primary")}
               <br />
-              Data sourced from GitHub and open-source AI agent ecosystem.
+              {t("footer.description.secondary")}
             </p>
           </div>
 
           {/* Navigation column */}
           <div>
-            <h4
+            <h3
               className="text-xs font-semibold uppercase tracking-wider mb-3"
               style={{ color: "var(--ps-neon-cyan)" }}
             >
               {lang === "zh" ? "导航" : "Navigation"}
-            </h4>
+            </h3>
             <ul className="space-y-2">
               {[
                 { id: "picks", zh: "本周推荐", en: "Picks" },
@@ -62,7 +62,7 @@ export function SiteFooter() {
                 <li key={sec.id}>
                   <Link
                     to={`/#${sec.id}`}
-                    className="text-sm transition-colors cursor-pointer"
+                    className="min-h-11 inline-flex items-center text-sm transition-colors cursor-pointer"
                     style={{ color: "var(--ps-text-secondary)" }}
                     onMouseEnter={(e) =>
                       (e.currentTarget.style.color = "var(--ps-neon-cyan)")
@@ -80,17 +80,17 @@ export function SiteFooter() {
 
           {/* Quick Links column */}
           <div>
-            <h4
+            <h3
               className="text-xs font-semibold uppercase tracking-wider mb-3"
               style={{ color: "var(--ps-neon-cyan)" }}
             >
               {lang === "zh" ? "快捷链接" : "Quick Links"}
-            </h4>
+            </h3>
             <ul className="space-y-2">
               <li>
                 <Link
                   to="/about"
-                  className="text-sm transition-colors flex items-center gap-1.5"
+                  className="min-h-11 text-sm transition-colors flex items-center gap-1.5"
                   style={{ color: "var(--ps-text-secondary)" }}
                   onMouseEnter={(e) =>
                     (e.currentTarget.style.color = "var(--ps-neon-cyan)")
@@ -106,7 +106,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   to="/?tab=explore"
-                  className="text-sm transition-colors flex items-center gap-1.5"
+                  className="min-h-11 text-sm transition-colors flex items-center gap-1.5"
                   style={{ color: "var(--ps-text-secondary)" }}
                   onMouseEnter={(e) =>
                     (e.currentTarget.style.color = "var(--ps-neon-cyan)")
@@ -122,7 +122,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   to="/?tab=favorites"
-                  className="text-sm transition-colors flex items-center gap-1.5"
+                  className="min-h-11 text-sm transition-colors flex items-center gap-1.5"
                   style={{ color: "var(--ps-text-secondary)" }}
                   onMouseEnter={(e) =>
                     (e.currentTarget.style.color = "var(--ps-neon-cyan)")
@@ -138,21 +138,21 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          {/* GEO & AI Machine Feeds column */}
+          {/* Data and machine-readable feeds column */}
           <div>
-            <h4
+            <h3
               className="text-xs font-semibold uppercase tracking-wider mb-3"
               style={{ color: "var(--ps-neon-cyan)" }}
             >
-              {lang === "zh" ? "GEO & 机器知识喂料" : "GEO & Machine Feeds"}
-            </h4>
+              {t("footer.dataFeeds")}
+            </h3>
             <ul className="space-y-2">
               <li>
                 <a
                   href="/llms.txt"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm transition-colors flex items-center gap-1.5"
+                  className="min-h-11 text-sm transition-colors flex items-center gap-1.5"
                   style={{ color: "var(--ps-text-secondary)" }}
                   onMouseEnter={(e) =>
                     (e.currentTarget.style.color = "var(--ps-neon-cyan)")
@@ -162,7 +162,9 @@ export function SiteFooter() {
                   }
                 >
                   <RiRobot2Line className="w-3.5 h-3.5" />
-                  llms.txt (Index Feed)
+                  {lang === "zh" ? "llms.txt（" : "llms.txt ("}
+                  {t("footer.indexFeed")}
+                  {lang === "zh" ? "）" : ")"}
                 </a>
               </li>
               <li>
@@ -170,7 +172,7 @@ export function SiteFooter() {
                   href="/llms-full.txt"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm transition-colors flex items-center gap-1.5"
+                  className="min-h-11 text-sm transition-colors flex items-center gap-1.5"
                   style={{ color: "var(--ps-text-secondary)" }}
                   onMouseEnter={(e) =>
                     (e.currentTarget.style.color = "var(--ps-neon-cyan)")
@@ -180,7 +182,9 @@ export function SiteFooter() {
                   }
                 >
                   <RiFileTextLine className="w-3.5 h-3.5" />
-                  llms-full.txt (Manifest)
+                  {lang === "zh" ? "llms-full.txt（" : "llms-full.txt ("}
+                  {t("footer.fullManifest")}
+                  {lang === "zh" ? "）" : ")"}
                 </a>
               </li>
               <li>
@@ -188,7 +192,7 @@ export function SiteFooter() {
                   href="/sitemap.xml"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm transition-colors flex items-center gap-1.5"
+                  className="min-h-11 text-sm transition-colors flex items-center gap-1.5"
                   style={{ color: "var(--ps-text-secondary)" }}
                   onMouseEnter={(e) =>
                     (e.currentTarget.style.color = "var(--ps-neon-cyan)")
@@ -198,7 +202,9 @@ export function SiteFooter() {
                   }
                 >
                   <RiFileTextLine className="w-3.5 h-3.5" />
-                  sitemap.xml (Sitemap)
+                  {lang === "zh" ? "sitemap.xml（" : "sitemap.xml ("}
+                  {t("footer.sitemap")}
+                  {lang === "zh" ? "）" : ")"}
                 </a>
               </li>
             </ul>
@@ -213,11 +219,10 @@ export function SiteFooter() {
         style={{ color: "var(--ps-text-muted)" }}
       >
         <span>
-          © {new Date().getFullYear()} Agent Skills Hub · Maintained by{" "}
-          postsoma-2050
+          © {new Date().getFullYear()} Agent Skills Hub
         </span>
         <label className="hidden md:inline-flex min-h-11 items-center gap-2 cursor-pointer">
-          <input type="checkbox" checked={mascotEnabled} onChange={e => setMascotEnabled(e.target.checked)} />
+          <input type="checkbox" className="w-4 h-4" checked={mascotEnabled} onChange={e => setMascotEnabled(e.target.checked)} />
           {lang === "zh" ? "显示桌宠" : "Show desktop mascot"}
         </label>
         <span className="flex items-center gap-1.5">

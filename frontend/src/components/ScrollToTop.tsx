@@ -20,8 +20,9 @@ export function ScrollToTop() {
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" })}
-      className="fixed bottom-20 right-4 w-11 h-11 rounded-full flex items-center justify-center transition-all z-30 cursor-pointer hover:scale-105"
+      className="fixed right-4 w-11 h-11 rounded-full flex items-center justify-center transition-all z-30 cursor-pointer hover:scale-105"
       style={{
+        bottom: "calc(1.5rem + var(--compare-bar-height, 3.5rem))",
         background: "var(--ps-bg-surface)",
         border: "1px solid var(--ps-border-glow)",
         color: "var(--ps-neon-cyan)",

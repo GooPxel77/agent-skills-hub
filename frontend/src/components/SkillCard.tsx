@@ -75,7 +75,7 @@ export const SkillCard = memo(function SkillCard({ skill, sortBy }: Props) {
         <div className="flex items-center gap-2 min-w-0">
           <img 
             src={skill.author_avatar_url} 
-            alt={skill.author_name} 
+            alt=""
             loading="lazy" 
             width={16} 
             height={16} 

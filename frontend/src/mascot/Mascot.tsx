@@ -7,7 +7,7 @@ import "./mascot.css"
 import { useMascotSenses } from "./engine/senses"
 import { useI18n } from "../i18n/I18nContext"
 
-import { useTheme } from "../contexts/ThemeContext"
+import { useTheme } from "../contexts/themeStore"
 import { setMascotEnabled } from "./preference"
 
 const initialSnapshot: MascotSnapshot = {

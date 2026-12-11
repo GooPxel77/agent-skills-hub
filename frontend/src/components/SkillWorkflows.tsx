@@ -99,7 +99,7 @@ export function SkillWorkflows() {
 
         <Link
           to="/?tab=explore"
-          className="text-xs font-medium text-[var(--ps-neon-cyan)] hover:underline flex items-center gap-1 self-start sm:self-auto cursor-pointer"
+          className="flex min-h-11 items-center gap-1 self-start text-xs font-medium text-[var(--ps-neon-cyan)] hover:underline sm:self-auto cursor-pointer"
         >
           <span>{lang === "zh" ? "进入全部筛选检索" : "Open Full Explorer"}</span>
           <RiArrowRightLine className="w-3 h-3" />
@@ -121,7 +121,7 @@ export function SkillWorkflows() {
               onClick={() => setActiveCatId(cat.id)}
               title={tooltip}
               aria-pressed={isActive}
-              className={`group min-h-10 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-all duration-200 shrink-0 cursor-pointer border ${
+              className={`group min-h-11 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-all duration-200 shrink-0 cursor-pointer border ${
                 isActive
                   ? "bg-[var(--ps-bg-elevated)] border-[var(--ps-neon-cyan)] text-[var(--ps-text-primary)] shadow-[0_0_15px_rgba(56,189,248,0.1)]"
                   : "bg-[var(--ps-bg-card)] border-[var(--ps-border)] text-[var(--ps-text-secondary)] hover:border-[var(--ps-border-strong)] hover:text-[var(--ps-text-primary)]"
@@ -136,7 +136,7 @@ export function SkillWorkflows() {
               />
               <span className="font-semibold">{title}</span>
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
+                className={`text-[11px] px-1.5 py-0.5 rounded-full font-mono ${
                   isActive
                     ? "bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)]"
                     : "bg-[var(--ps-bg-elevated)] text-[var(--ps-text-muted)]"
@@ -166,7 +166,7 @@ export function SkillWorkflows() {
                       ? activeCategory.meta.title_zh
                       : activeCategory.meta.title_en}
                   </h3>
-                  <span className="text-[10px] px-2 py-0.5 rounded-md border border-[var(--ps-neon-cyan)]/30 bg-[var(--ps-neon-cyan)]/10 text-[var(--ps-neon-cyan)] font-medium">
+                  <span className="text-[11px] px-2 py-0.5 rounded-md border border-[var(--ps-neon-cyan)]/30 bg-[var(--ps-neon-cyan)]/10 text-[var(--ps-neon-cyan)] font-medium">
                     {lang === "zh"
                       ? activeCategory.meta.badge_zh
                       : activeCategory.meta.badge_en}
@@ -208,7 +208,7 @@ export function SkillWorkflows() {
             {/* Quick Filter Action Button */}
             <Link
               to={`/?tab=explore&category=${activeCategory.id}`}
-              className="min-h-10 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)] border border-[var(--ps-border-glow)] hover:bg-[var(--ps-neon-cyan)] hover:text-[var(--ps-on-selected)] transition-all shrink-0 flex items-center justify-center gap-1.5"
+              className="min-h-11 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--hover-surface)] text-[var(--ps-neon-cyan)] border border-[var(--ps-border-glow)] hover:bg-[var(--ps-neon-cyan)] hover:text-[var(--ps-on-selected)] transition-all shrink-0 flex items-center justify-center gap-1.5"
             >
               <span>
                 {t("categoryGuide.browseAll").replace(
@@ -240,7 +240,7 @@ export function SkillWorkflows() {
                       <span className="text-xs font-bold text-[var(--ps-text-primary)] group-hover:text-[var(--ps-neon-cyan)] transition-colors truncate">
                         {skill.repo_name}
                       </span>
-                      <span className="text-[10px] font-mono text-[var(--ps-neon-amber)] flex items-center gap-0.5 shrink-0">
+                      <span className="text-[11px] font-mono text-[var(--ps-neon-amber)] flex items-center gap-0.5 shrink-0">
                         <RiStarFill className="w-3 h-3 text-[var(--ps-neon-amber)]" />
                         {skill.stars >= 1000
                           ? `${(skill.stars / 1000).toFixed(1)}k`
@@ -252,10 +252,10 @@ export function SkillWorkflows() {
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-[var(--ps-border)]/40 text-[10px] text-[var(--ps-text-muted)]">
+                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-[var(--ps-border)]/40 text-[11px] text-[var(--ps-text-muted)]">
                     <span className="truncate">@{skill.author_name}</span>
                     <span className="text-[var(--ps-neon-green)] font-mono font-semibold">
-                      Score {Math.round(skill.score)}
+                      {t("score.reuse")} · {Math.round(skill.score)}
                     </span>
                   </div>
                 </Link>
